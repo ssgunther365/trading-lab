@@ -1,0 +1,37 @@
+name: Laborator trading
+on:
+  schedule:
+    - cron: '*/15 * * * *'     # la fiecare 15 minute (GitHub poate intarzia cateva minute)
+  workflow_dispatch: {}         # buton "Run workflow" pentru rulare manuala
+
+permissions:
+  contents: write   # salveaza starea (state/) inapoi in repo
+  issues: write     # notificari ca comentarii pe issue
+
+concurrency:
+  group: lab
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ruleaza laboratorul
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CAP_API_KEY: ${{ secrets.CAP_API_KEY }}
+          CAP_IDENTIFIER: ${{ secrets.CAP_IDENTIFIER }}
+          CAP_PASSWORD: ${{ secrets.CAP_PASSWORD }}
+        run: python run.py
+      - name: Salveaza starea
+        run: |
+          git config user.name "lab-bot"
+          git config user.email "lab-bot@users.noreply.github.com"
+          git add state
+          git diff --cached --quiet || git commit -m "stare $(date -u +%Y-%m-%dT%H:%M)" -q
+          git pull --rebase -q && git push -q
