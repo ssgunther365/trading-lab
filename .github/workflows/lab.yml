@@ -1,12 +1,15 @@
 name: Laborator trading
+# Ruleaza in bucla: un job tine ~5h40m, verifica la fiecare 15 minute (la :02, :17, :32, :47),
+# apoi porneste singur urmatorul job. Programarea cron ramane doar ca rezerva.
 on:
+  workflow_dispatch: {}
   schedule:
-    - cron: '4,19,34,49 * * * *'   # la fiecare 15 minute, decalat de ora fixa (GitHub e aglomerat la :00)
-  workflow_dispatch: {}         # buton "Run workflow" pentru rulare manuala
+    - cron: '7 */6 * * *'      # rezerva: reporneste bucla daca s-a oprit
 
 permissions:
   contents: write   # salveaza starea (state/) inapoi in repo
   issues: write     # notificari ca comentarii pe issue
+  actions: write    # porneste urmatorul job din bucla
 
 concurrency:
   group: lab
@@ -15,23 +18,31 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 355
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CAP_API_KEY: ${{ secrets.CAP_API_KEY }}
+      CAP_IDENTIFIER: ${{ secrets.CAP_IDENTIFIER }}
+      CAP_PASSWORD: ${{ secrets.CAP_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Ruleaza laboratorul
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CAP_API_KEY: ${{ secrets.CAP_API_KEY }}
-          CAP_IDENTIFIER: ${{ secrets.CAP_IDENTIFIER }}
-          CAP_PASSWORD: ${{ secrets.CAP_PASSWORD }}
-        run: python run.py
-      - name: Salveaza starea
+      - name: Bucla laborator (la 15 minute)
         run: |
           git config user.name "lab-bot"
           git config user.email "lab-bot@users.noreply.github.com"
-          git add state
-          git diff --cached --quiet || git commit -m "stare $(date -u +%Y-%m-%dT%H:%M)" -q
-          git pull --rebase -q && git push -q
+          end=$((SECONDS + 20400))
+          while [ $SECONDS -lt $end ]; do
+            git pull --rebase -q || true
+            python run.py || echo "rulare esuata"
+            git add state
+            git diff --cached --quiet || git commit -m "stare $(date -u +%Y-%m-%dT%H:%M)" -q
+            git pull --rebase -q && git push -q || echo "push esuat"
+            now=$(date +%s); sleep $(( 900 - now % 900 + 120 ))
+          done
+      - name: Porneste urmatorul job din bucla
+        if: always()
+        run: gh workflow run lab.yml --ref main
