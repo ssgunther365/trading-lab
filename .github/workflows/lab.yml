@@ -1,7 +1,7 @@
 name: Laborator trading
 on:
   schedule:
-    - cron: '*/15 * * * *'     # la fiecare 15 minute (GitHub poate intarzia cateva minute)
+    - cron: '4,19,34,49 * * * *'   # la fiecare 15 minute, decalat de ora fixa (GitHub e aglomerat la :00)
   workflow_dispatch: {}         # buton "Run workflow" pentru rulare manuala
 
 permissions:
