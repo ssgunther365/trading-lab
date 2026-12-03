@@ -53,8 +53,9 @@ def daily_report(L, meta, demo_state, errs):
     txt = [f"## 📊 Raport zilnic {day}", f"Rulări reușite în 24h: **{len(runs)}/96** · Strategii: {len(engine.S)} · Tranzacții virtuale: {tot_n} (net total {tot * 100:+.1f}%)",
            '', '| Strategie | Tr. | Câșt. | Net | Cădere max |', '|---|---|---|---|---|'] + [row(s, r) for s, r in rk[:8]]
     if len(rk) > 8: txt += ['| … | | | | |'] + [row(s, r) for s, r in rk[-3:]]
-    if closed: txt += ['', f"**DEMO US100 trend 15m:** {len(closed)} tranzacții, rezultat {sum(c['pnl'] for c in closed):+.2f}% (fără levier)" +
-                       (f", poziție deschisă: {demo_state['deal']['dir_txt']}" if demo_state.get('deal') else '')]
+    if demo_state.get('armed_at'): txt += ['', f"**DEMO US100 trend 15m:** cont **{demo_state.get('equity_pct', 0):+.2f}%** de la start · {len(closed)} tranzacții închise" +
+                       (f" ({sum(1 for c in closed if c['pnl'] > 0)} câștigătoare)" if closed else '') +
+                       (f" · poziție deschisă: {demo_state['deal']['dir_txt']}" if demo_state.get('deal') else '')]
     if errs: txt += ['', '⚠️ Erori date: ' + '; '.join(errs[:5])]
     notify('\n'.join(txt), meta); meta['report_day'] = day
 
