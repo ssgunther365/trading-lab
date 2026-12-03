@@ -25,7 +25,8 @@ def notify(text, meta):
     try:
         if not meta.get('issue'):
             meta['issue'] = gh('POST', f'/repos/{REPO}/issues', dict(title='📣 Semnale trading', body='Aici apar semnalele, execuțiile DEMO și raportul zilnic.'))['number']
-        gh('POST', f"/repos/{REPO}/issues/{meta['issue']}/comments", dict(body=text))
+        owner = os.environ.get('GITHUB_REPOSITORY_OWNER') or REPO.split('/')[0]
+        gh('POST', f"/repos/{REPO}/issues/{meta['issue']}/comments", dict(body=text + f"\n\n@{owner}"))   # mentiune -> push pe telefon
     except Exception as e:
         log(f'EROARE notificare: {e}')
 
