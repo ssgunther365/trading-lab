@@ -1,5 +1,5 @@
-"""Punctul de intrare rulat de GitHub Actions la fiecare 15 minute."""
-import json, os, time, urllib.request, datetime as dt
+"""Punctul de intrare rulat de GitHub Actions la fiecare 5 minute (imediat dupa inchiderea lumanarilor)."""
+import json, os, time, urllib.request, datetime as dt, traceback
 import engine
 from engine import NOW, load, save
 
@@ -51,19 +51,27 @@ def daily_report(L, meta, demo_state, errs):
     tot_n = sum(r['n'] for _, r in rk); tot = sum(r['net'] for _, r in rk)
     runs = [x for x in meta.get('runs', []) if x > NOW - 86400]
     closed = demo_state.get('closed', [])
-    txt = [f"## 📊 Raport zilnic {day}", f"Rulări reușite în 24h: **{len(runs)}/96** · Strategii: {len(engine.S)} · Tranzacții virtuale: {tot_n} (net total {tot * 100:+.1f}%)",
+    txt = [f"## 📊 Raport zilnic {day}", f"Rulări reușite în 24h: **{len(runs)}/288** · Strategii: {len(engine.S)} · Tranzacții virtuale: {tot_n} (net total {tot * 100:+.1f}%)",
            '', '| Strategie | Tr. | Câșt. | Net | Cădere max |', '|---|---|---|---|---|'] + [row(s, r) for s, r in rk[:8]]
     if len(rk) > 8: txt += ['| … | | | | |'] + [row(s, r) for s, r in rk[-3:]]
-    if demo_state.get('armed_at'): txt += ['', f"**DEMO US100 trend 15m:** cont **{demo_state.get('equity_pct', 0):+.2f}%** de la start · {len(closed)} tranzacții închise" +
-                       (f" ({sum(1 for c in closed if c['pnl'] > 0)} câștigătoare)" if closed else '') +
-                       (f" · poziție deschisă: {demo_state['deal']['dir_txt']}" if demo_state.get('deal') else '')]
+    if demo_state.get('armed_at'):
+        cap = __import__('capital_demo'); deals = demo_state.get('deals', {})
+        txt += ['', f"**Cont DEMO:** **{demo_state.get('equity_pct', 0):+.2f}%** de la start · {len(closed)} tranzacții închise" +
+                (f" ({sum(1 for c in closed if (c.get('pnl') or 0) > 0)} pe plus)" if closed else '')]
+        for sid in engine.DEMO_IDS:
+            cs = [c for c in closed if c.get('sid', engine.DEMO_ID) == sid]; d = deals.get(sid)
+            txt.append(f"- US100 {cap.NAMES.get(sid, sid)}: {len(cs)} închise" + (f" · deschis acum: {d['dir_txt']} de la {d['level']:.1f}" if d else ''))
     if errs: txt += ['', '⚠️ Erori date: ' + '; '.join(errs[:5])]
     notify('\n'.join(txt), meta); meta['report_day'] = day
 
 
 def main():
     meta = load('meta.json', {})
-    L, ev, px, errs = engine.run_lab()
+    dm, cap_err = None, None
+    if os.environ.get('CAP_API_KEY'):
+        try: dm = __import__('capital_demo').Demo().login()
+        except Exception as e: cap_err = str(e); log(f'EROARE login Capital: {e}')
+    L, ev, px, errs = engine.run_lab(dm)
     if errs: log('EROARE date: ' + '; '.join(errs))
     else: meta['runs'] = [x for x in meta.get('runs', []) if x > NOW - 172800] + [NOW]
     # alerte: doar evenimente proaspete (max 1h) ale strategiilor de alerta
@@ -73,13 +81,15 @@ def main():
     if stale: log(f'{len(stale)} semnale vechi neanuntate (rulare intarziata)')
     # executie DEMO
     demo_state = load('demo_state.json', {})
-    if os.environ.get('CAP_API_KEY'):
+    if dm is not None and not any(k.startswith('US100_') and ('5m' in k or '15m' in k) for k in errs):
         try:
-            lab_pos = L['s'].get(engine.DEMO_ID, {}).get('pos')
-            msgs += __import__('capital_demo').sync([e for e in ev if e['id'] == engine.DEMO_ID], lab_pos, demo_state, NOW, log)
+            sts = [s for s in engine.S if s['id'] in engine.DEMO_IDS]
+            msgs += __import__('capital_demo').sync(L, sts, demo_state, int(time.time()), log, dm)
         except Exception as e:
-            log(f'EROARE demo: {e}'); msgs.append(f'⚠️ DEMO: eroare la execuție ({e}).')
+            log(f'EROARE demo: {e} | ' + traceback.format_exc().replace(chr(10), ' / ')[-600:]); msgs.append(f'⚠️ DEMO: eroare la execuție ({e}).')
         save('demo_state.json', demo_state)
+    elif cap_err and meta.get('cap_err_day') != time.strftime('%Y-%m-%d'):
+        msgs.append(f'⚠️ DEMO: nu mă pot conecta la Capital.com ({cap_err}).'); meta['cap_err_day'] = time.strftime('%Y-%m-%d')
     if msgs: notify('\n'.join('- ' + m for m in msgs), meta)
     daily_report(L, meta, demo_state, errs)
     save('meta.json', meta)
@@ -87,4 +97,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception as e:
+        log('EROARE fatala: ' + traceback.format_exc().replace(chr(10), ' / ')[-800:]); raise
