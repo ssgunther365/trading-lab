@@ -1,5 +1,5 @@
 name: Laborator trading
-# Ruleaza in bucla: un job tine ~5h40m, verifica la fiecare 15 minute (la :02, :17, :32, :47),
+# Ruleaza in bucla: un job tine ~5h40m, verifica la fiecare 5 minute, la 40 de secunde dupa inchiderea lumanarilor,
 # apoi porneste singur urmatorul job. Programarea cron ramane doar ca rezerva.
 on:
   workflow_dispatch: {}
@@ -30,18 +30,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Bucla laborator (la 15 minute)
+      - name: Bucla laborator (la 5 minute)
         run: |
           git config user.name "lab-bot"
           git config user.email "lab-bot@users.noreply.github.com"
           end=$((SECONDS + 20400))
           while [ $SECONDS -lt $end ]; do
-            git pull --rebase -q || true
+            git pull --rebase --autostash -q || true
             python run.py || echo "rulare esuata"
-            git add state
-            git diff --cached --quiet || git commit -m "stare $(date -u +%Y-%m-%dT%H:%M)" -q
-            git pull --rebase -q && git push -q || echo "push esuat"
-            now=$(date +%s); sleep $(( 900 - now % 900 + 120 ))
+            # salvam starea la fiecare sfert de ora si imediat ce s-a intamplat ceva pe DEMO
+            q=$(( 10#$(date -u +%M) % 15 ))
+            if [ $q -lt 5 ] || ! git diff --quiet -- state/demo_state.json; then
+              git add state
+              git diff --cached --quiet || git commit -m "stare $(date -u +%Y-%m-%dT%H:%M)" -q
+              git pull --rebase -q && git push -q || echo "push esuat"
+            fi
+            now=$(date +%s); sleep $(( 300 - now % 300 + 40 ))
           done
       - name: Porneste urmatorul job din bucla
         if: always()
