@@ -32,6 +32,7 @@ R = [
     ('US500', '15m', 'EMA', dict(a=8, b=21)), ('US500', '15m', 'BRK', dict(N=48, tm=3)), ('US500', '5m', 'BRK', dict(N=48, tm=3)),
     ('DAX', '15m', 'EMA', dict(a=9, b=21)), ('DAX', '15m', 'BRK', dict(N=48, tm=3)), ('DAX', '5m', 'BRK', dict(N=48, tm=3)),
     ('GOLD', '15m', 'BRK', dict(N=48, tm=3)),
+    ('US100', '15m', 'EMA', dict(a=9, b=21, tr=3)), ('US500', '15m', 'EMA', dict(a=9, b=21, tr=3)),   # trend + trailing-stop 3xATR
 ]
 def sid(m, tf, fam, p): return f"{m}_{tf}_{fam}_" + '-'.join(str(v) for v in p.values())
 S = [dict(id=sid(*r), m=r[0], tf=r[1], fam=r[2], p=r[3]) for r in R]
@@ -165,8 +166,9 @@ def signal(st, I, i):
     elif f == 'EMA':
         if i < p['b']: return None
         ea, eb = I.ema(p['a']), I.ema(p['b'])
-        if ea[i] > eb[i] and ea[i - 1] <= eb[i - 1]: return dict(dir=1, stop=C[i] - 3 * a, mb=500)
-        if ea[i] < eb[i] and ea[i - 1] >= eb[i - 1]: return dict(dir=-1, stop=C[i] + 3 * a, mb=500)
+        tr = {'trail': p['tr'] * a} if p.get('tr') else {}      # varianta cu trailing-stop (tr x ATR)
+        if ea[i] > eb[i] and ea[i - 1] <= eb[i - 1]: return dict(dir=1, stop=C[i] - 3 * a, mb=500, **tr)
+        if ea[i] < eb[i] and ea[i - 1] >= eb[i - 1]: return dict(dir=-1, stop=C[i] + 3 * a, mb=500, **tr)
     elif f == 'BRK':
         hh, ll = I.hh(p['N'])[i], I.ll(p['N'])[i]
         if nan(hh): return None
