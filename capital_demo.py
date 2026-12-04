@@ -1,17 +1,25 @@
-"""Executie AUTOMATA pe contul DEMO Capital.com pentru o singura strategie (US100 trend 15m).
-Siguranta: adresa serverului DEMO e fixata in cod; doar instrumentul US100; marime plafonata; limita de ordine pe zi.
+"""Executie AUTOMATA pe contul DEMO Capital.com pentru strategiile din engine.DEMO_IDS (toate pe US100).
+Siguranta: adresa serverului DEMO e fixata in cod; doar instrumentul US100; marime plafonata; limite de pierdere si de ordine.
 Cheile vin DOAR din secretele GitHub (CAP_API_KEY, CAP_IDENTIFIER, CAP_PASSWORD) si nu sunt scrise nicaieri.
+
+Principiu (din 04.12.2026): contul DEMO urmeaza STAREA laboratorului, nu evenimentele trecute.
+ - semnal nou la inchiderea lumanarii (pend)      -> deschidem imediat, la pretul pietei
+ - laboratorul cere iesire (exitNext) / e flat      -> inchidem imediat
+ - stopul din laborator s-a mutat (trailing)        -> mutam si stopul pe Capital.com
 """
 import json, os, time, urllib.request, urllib.error
 
 BASE = 'https://demo-api-capital.backend-capital.com'   # DEMO — nu se schimba niciodata in cont real
 EPIC = 'US100'
 RISK_PCT = 0.01          # risc maxim 1% din cont pe tranzactie (pana la stop)
-MAX_LEVERAGE = 3.0       # expunere maxima = 3x soldul contului
+MAX_LEVERAGE = 3.0       # expunere TOTALA maxima (toate pozitiile) = 3x soldul contului
 DAILY_LOSS_LIMIT = 0.03  # -3% in ziua curenta -> fara intrari noi pana maine
 WEEKLY_LOSS_LIMIT = 0.06 # -6% in saptamana curenta -> fara intrari noi pana luni
-MAX_SIZE = 5.0           # plafon tehnic absolut (contracte)
-MAX_OPENS_PER_DAY = 8
+MAX_SIZE = 5.0           # plafon tehnic absolut (contracte) pe pozitie
+MAX_OPENS_PER_DAY = 16   # pentru toate strategiile la un loc
+FRESH_SEC = 600          # deschidem doar pe semnale aparute in ultimele 10 minute
+TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '4h': 14400}
+NAMES = {'US100_15m_EMA_9-21': 'trend 15m', 'US100_5m_BRK_48-3': 'breakout 5m'}
 
 
 class DemoError(Exception): pass
@@ -26,22 +34,37 @@ class Demo:
     def _req(self, method, path, body=None, auth=True):
         hdr = {'X-CAP-API-KEY': self.key, 'Content-Type': 'application/json'}
         if auth: hdr.update(self.h)
-        req = urllib.request.Request(BASE + path, data=json.dumps(body).encode() if body is not None else None, headers=hdr, method=method)
-        try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return json.loads(r.read() or b'{}'), r.headers
-        except urllib.error.HTTPError as e:
-            raise DemoError(f'{method} {path}: HTTP {e.code} {e.read()[:200]!r}')
+        for k in range(3):
+            req = urllib.request.Request(BASE + path, data=json.dumps(body).encode() if body is not None else None, headers=hdr, method=method)
+            try:
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    return json.loads(r.read() or b'{}'), r.headers
+            except urllib.error.HTTPError as e:
+                if e.code == 429 and k < 2: time.sleep(2 * (k + 1)); continue
+                raise DemoError(f'{method} {path}: HTTP {e.code} {e.read()[:200]!r}')
+            except urllib.error.URLError as e:
+                if k < 2 and method == 'GET': time.sleep(2 * (k + 1)); continue
+                raise DemoError(f'{method} {path}: {e}')
 
     def login(self):
         _, hd = self._req('POST', '/api/v1/session', dict(identifier=self.ident, password=self.pwd, encryptedPassword=False), auth=False)
         self.h = {'CST': hd['CST'], 'X-SECURITY-TOKEN': hd['X-SECURITY-TOKEN']}
         return self
 
+    def prices(self, epic, res, n):
+        j, _ = self._req('GET', f'/api/v1/prices/{epic}?resolution={res}&max={n}')
+        return j
+
     def balance(self):
         j, _ = self._req('GET', '/api/v1/accounts')
         a = next((x for x in j['accounts'] if x.get('preferred')), j['accounts'][0])
         return float(a['balance']['balance']), a.get('currency', 'EUR')
+
+    def hedging(self):
+        try:
+            j, _ = self._req('GET', '/api/v1/accounts/preferences'); return bool(j.get('hedgingMode'))
+        except DemoError:
+            return False
 
     def market(self, epic):
         j, _ = self._req('GET', f'/api/v1/markets/{epic}')
@@ -54,15 +77,21 @@ class Demo:
         j, _ = self._req('GET', '/api/v1/positions')
         return [p for p in j.get('positions', []) if p['market']['epic'] == EPIC]
 
-    def open(self, direction, size, stop_level=None):
+    def open(self, direction, size, stop_level=None, profit_level=None):
         body = dict(epic=EPIC, direction='BUY' if direction == 1 else 'SELL', size=size, guaranteedStop=False)
         if stop_level: body['stopLevel'] = round(stop_level, 1)
+        if profit_level: body['profitLevel'] = round(profit_level, 1)
         j, _ = self._req('POST', '/api/v1/positions', body)
         time.sleep(1)
         c, _ = self._req('GET', f"/api/v1/confirms/{j['dealReference']}")
         if c.get('dealStatus') != 'ACCEPTED': raise DemoError('ordin respins: ' + json.dumps(c)[:300])
         deal = (c.get('affectedDeals') or [{}])[0].get('dealId') or c.get('dealId')
         return dict(dealId=deal, level=float(c.get('level') or 0), size=size)
+
+    def update_stop(self, deal_id, stop_level, profit_level=None):
+        body = dict(stopLevel=round(stop_level, 1))
+        if profit_level: body['profitLevel'] = round(profit_level, 1)
+        self._req('PUT', f'/api/v1/positions/{deal_id}', body)
 
     def close(self, deal_id):
         j, _ = self._req('DELETE', f'/api/v1/positions/{deal_id}')
@@ -74,68 +103,134 @@ class Demo:
             return 0.0
 
 
-def size_for(dm, price_usd, stop):
-    """Marimea dupa risc: pierderea pana la stop = RISK_PCT din sold; expunerea plafonata la MAX_LEVERAGE x sold.
-    Creste automat odata cu soldul (capitalizare)."""
-    bal, cur = dm.balance()
+def size_for(dm, bal, cur, price, stop, exposure_usd):
+    """Marimea dupa risc: pierderea pana la stop = RISK_PCT din sold; expunerea TOTALA plafonata la MAX_LEVERAGE x sold.
+    Creste automat odata cu soldul (capitalizare). Intoarce (marime, risc %) sau (0, 0) daca nu mai e loc."""
     fx = 1.0
     if cur == 'EUR':
         try: e = dm.market('EURUSD'); fx = (e['bid'] + e['offer']) / 2
         except Exception: fx = 1.08
     m = dm.market(EPIC)
-    dist = abs(price_usd - stop) if stop else price_usd * 0.01
+    dist = abs(price - stop) if stop else price * 0.01
     by_risk = bal * RISK_PCT * fx / (dist * m['lot'])
-    by_lev = bal * MAX_LEVERAGE * fx / (price_usd * m['lot'])
+    by_lev = (bal * MAX_LEVERAGE * fx - exposure_usd) / (price * m['lot'])
     raw = min(by_risk, by_lev, MAX_SIZE)
-    sz = max(m['min_size'], int(raw / m['step']) * m['step'])
-    risk_pct = sz * dist * m['lot'] / fx / bal * 100
-    return round(sz, 4), round(risk_pct, 2), bal
+    if raw < m['min_size']: return 0, 0
+    sz = int(raw / m['step'] + 1e-9) * m['step']
+    return round(sz, 4), round(sz * dist * m['lot'] / fx / bal * 100, 2)
 
 
-def sync(events, lab_pos, demo_state, now, log):
-    """Oglindeste pe DEMO intrarile/iesirile strategiei. Intoarce mesaje pentru notificare."""
+def _want(S_):
+    """Directia dorita acum de laborator: +1 / -1 / 0 si daca e un semnal NOU (pend)."""
+    pend, pos = S_.get('pend'), S_.get('pos')
+    if pend: return pend['dir'], True
+    if pos and not pos.get('exitNext'): return pos['dir'], False
+    return 0, False
+
+
+def sync(L, strategies, demo_state, now, log, dm=None):
+    """Aliniaza contul DEMO la starea laboratorului pentru fiecare strategie din strategies (lista de dict-uri din engine.S).
+    Intoarce mesaje pentru notificare."""
     msgs = []
     day = time.strftime('%Y-%m-%d', time.gmtime(now))
-    if 'armed_at' not in demo_state:
-        demo_state.update(armed_at=now, deal=None, opens={})       # pornim curat: doar semnale NOI
-        msgs.append('🤖 Execuția automată pe DEMO e activă pentru US100 trend 15m. Aștept primul semnal nou.')
+    # --- migrare din versiunea cu o singura strategie
+    deals = demo_state.setdefault('deals', {})
+    if 'deal' in demo_state:
+        if demo_state['deal']: deals.setdefault('US100_15m_EMA_9-21', dict(demo_state['deal'], sid='US100_15m_EMA_9-21'))
+        del demo_state['deal']
+    demo_state.setdefault('armed_at', now); demo_state.setdefault('opens', {})
+    armed = demo_state.setdefault('armed_ids', ['US100_15m_EMA_9-21'] if demo_state.get('start_bal') else [])
+    acted = demo_state.setdefault('acted', {})
+    for st in strategies:
+        if st['id'] not in armed:
+            armed.append(st['id'])
+            msgs.append(f"🤖 Execuția automată pe DEMO e activă pentru US100 {NAMES.get(st['id'], st['id'])}. Aștept primul semnal nou.")
     try:
-        dm = Demo().login()
+        dm = dm or Demo().login()
     except DemoError as e:
         log(f'DEMO login: {e}'); return msgs + [f'⚠️ DEMO: nu mă pot conecta la Capital.com ({e}).']
-    open_ids = {p['position']['dealId'] for p in dm.positions()}
-    bal, _ = dm.balance()
+    P = dm.positions()
+    open_ids = {p['position']['dealId'] for p in P}
+    bal, cur = dm.balance()
     demo_state.setdefault('start_bal', bal)
     wk = time.strftime('%G-W%V', time.gmtime(now))
     dbal = demo_state.setdefault('day_bal', {}); wbal = demo_state.setdefault('week_bal', {})
     dbal.setdefault(day, bal); wbal.setdefault(wk, bal)
     for k in [k for k in dbal if k < time.strftime('%Y-%m-%d', time.gmtime(now - 14 * 86400))]: del dbal[k]
+    for k in sorted(wbal)[:-4]: del wbal[k]
     demo_state['equity_pct'] = round((bal / demo_state['start_bal'] - 1) * 100, 2)
     blocked = bal <= dbal[day] * (1 - DAILY_LOSS_LIMIT) or bal <= wbal[wk] * (1 - WEEKLY_LOSS_LIMIT)
-    if demo_state.get('deal') and demo_state['deal']['dealId'] not in open_ids:
-        msgs.append(f"ℹ️ DEMO: poziția {demo_state['deal']['dir_txt']} US100 nu mai e deschisă (închisă de stop sau manual).")
-        demo_state['deal'] = None
-    for e in events:
-        if e['t'] < demo_state['armed_at'] or e['t'] < now - 3600: continue    # doar evenimente proaspete (max 1h, GitHub poate intarzia rularile)
-        if e['kind'] == 'CLOSE' and demo_state.get('deal'):
-            lvl = dm.close(demo_state['deal']['dealId'])
-            d = demo_state['deal']; pnl = d['dir'] * (lvl / d['level'] - 1) * 100 if lvl and d['level'] else 0
-            msgs.append(f"🔴 DEMO: am ÎNCHIS {d['dir_txt']} US100 la ~{lvl:.1f} (intrare {d['level']:.1f}) → {pnl:+.2f}% ({e['why']}).")
-            demo_state.setdefault('closed', []).append(dict(d, exit=lvl, pnl=pnl, t=now)); demo_state['deal'] = None
-        elif e['kind'] == 'OPEN' and not demo_state.get('deal'):
-            if demo_state['opens'].get(day, 0) >= MAX_OPENS_PER_DAY:
-                msgs.append('⚠️ DEMO: limita zilnică de ordine atinsă; sar peste semnal.'); continue
-            if blocked:
-                msgs.append(f"🛑 DEMO: limita de pierdere atinsă (zi -{DAILY_LOSS_LIMIT*100:.0f}% / săptămână -{WEEKLY_LOSS_LIMIT*100:.0f}%); sar peste semnal."); continue
-            sz, rp, _ = size_for(dm, e['px'], e.get('stop'))
-            r = dm.open(e['dir'], sz, e.get('stop'))
-            dt_ = 'LONG' if e['dir'] == 1 else 'SHORT'
-            demo_state['deal'] = dict(r, dir=e['dir'], dir_txt=dt_, t=now)
-            demo_state['opens'][day] = demo_state['opens'].get(day, 0) + 1
-            msgs.append(f"{'🟢' if e['dir'] == 1 else '🟠'} DEMO: am DESCHIS {dt_} US100, {sz} contracte la ~{r['level']:.1f}" +
-                        (f", stop {e['stop']:.1f}" if e.get('stop') else '') + f" · risc {rp}% din cont · cont {demo_state['equity_pct']:+.2f}% de la start.")
-    # siguranta: daca laboratorul e flat dar noi avem pozitie deschisa (iesire ratata), inchidem
-    if demo_state.get('deal') and not lab_pos and demo_state['deal'].get('t', 0) < now - 1800:
-        lvl = dm.close(demo_state['deal']['dealId']); msgs.append(f'🔴 DEMO: am închis poziția rămasă deschisă (sincronizare) la ~{lvl:.1f}.')
-        demo_state['deal'] = None
+    nm = lambda sid: NAMES.get(sid, sid)
+
+    def record_close(sid, d, lvl, why):
+        pnl = d['dir'] * (lvl / d['level'] - 1) * 100 if lvl and d['level'] else None
+        demo_state.setdefault('closed', []).append(dict(d, sid=sid, exit=lvl, pnl=pnl, t_exit=now, why=why))
+        demo_state['closed'] = demo_state['closed'][-300:]
+        return pnl
+
+    # 1) pozitii inchise pe Capital.com (stop/tinta atinse sau manual)
+    for sid, d in list(deals.items()):
+        if d and d['dealId'] not in open_ids:
+            record_close(sid, d, 0, 'stop/țintă Capital')
+            msgs.append(f"ℹ️ DEMO {nm(sid)}: poziția {d['dir_txt']} US100 s-a închis pe Capital.com (stop/țintă atinse sau manual).")
+            deals[sid] = None
+    # 2) inchideri: contul are pozitie, laboratorul nu mai vrea (sau vrea directia opusa)
+    want = {st['id']: _want(L['s'].get(st['id'], {})) for st in strategies}
+    for sid, d in list(deals.items()):
+        if not d: continue
+        w = want.get(sid, (0, False))[0]
+        if d['dir'] != w:
+            lvl = dm.close(d['dealId']); pnl = record_close(sid, d, lvl, 'semnal')
+            msgs.append(f"🔴 DEMO {nm(sid)}: am ÎNCHIS {d['dir_txt']} US100 la ~{lvl:.1f} (intrare {d['level']:.1f})" +
+                        (f" → {pnl:+.2f}% din preț" if pnl is not None else '') + '.')
+            deals[sid] = None; open_ids.discard(d['dealId'])
+    # 3) mutarea stopului (trailing) pentru pozitiile ramase
+    for sid, d in deals.items():
+        if not d: continue
+        pos = L['s'].get(sid, {}).get('pos') or {}
+        ns = pos.get('stop')
+        if ns is None or pos.get('dir') != d['dir']: continue
+        old = d.get('stop')
+        better = old is None or (ns > old + 0.5 if d['dir'] == 1 else ns < old - 0.5)
+        if better:
+            try:
+                dm.update_stop(d['dealId'], ns, pos.get('tgt')); d['stop'] = round(ns, 1)
+            except DemoError as e:
+                log(f'DEMO stop {sid}: {e}')
+    # 4) deschideri pe semnale NOI
+    hedge = None
+    exposure = sum(abs(float(p['position']['size'])) * float(p['position']['level']) for p in dm.positions()) if any(w[1] for w in want.values()) else 0
+    for st in strategies:
+        sid = st['id']; S_ = L['s'].get(sid, {}); w, fresh = want[sid]
+        if not (w and fresh) or deals.get(sid): continue
+        if acted.get(sid) == S_.get('lastTs'): continue                         # deja tratat semnalul acesta
+        if now - (S_.get('lastTs', 0) + TFSEC[st['tf']]) > FRESH_SEC: continue    # semnal vechi (rulare intarziata / piata inchisa)
+        acted[sid] = S_.get('lastTs')
+        if demo_state['opens'].get(day, 0) >= MAX_OPENS_PER_DAY:
+            msgs.append(f'⚠️ DEMO {nm(sid)}: limita zilnică de ordine atinsă; sar peste semnal.'); continue
+        if blocked:
+            msgs.append(f"🛑 DEMO {nm(sid)}: limita de pierdere atinsă (zi -{DAILY_LOSS_LIMIT*100:.0f}% / săptămână -{WEEKLY_LOSS_LIMIT*100:.0f}%); sar peste semnal."); continue
+        opp = [p for p in dm.positions() if (1 if p['position']['direction'] == 'BUY' else -1) == -w]
+        if opp:
+            if hedge is None: hedge = dm.hedging()
+            if not hedge:
+                msgs.append(f"⏭️ DEMO {nm(sid)}: semnal {'LONG' if w == 1 else 'SHORT'} ignorat — există deja o poziție opusă pe US100, iar contul nu are modul hedging (s-ar compensa)."); continue
+        pend = S_['pend']; m = dm.market(EPIC); px = m['offer'] if w == 1 else m['bid']
+        stop, tgt = pend.get('stop'), pend.get('tgt')
+        if stop is not None and (stop >= px if w == 1 else stop <= px):
+            msgs.append(f"⏭️ DEMO {nm(sid)}: prețul a trecut deja de stop; sar peste semnal."); continue
+        sz, rp = size_for(dm, bal, cur, px, stop, exposure)
+        if not sz:
+            msgs.append(f"⏭️ DEMO {nm(sid)}: nu mai e loc sub plafonul de expunere {MAX_LEVERAGE:.0f}x; sar peste semnal."); continue
+        try:
+            r = dm.open(w, sz, stop, tgt)
+        except DemoError as e:
+            log(f'DEMO open {sid}: {e}'); msgs.append(f'⚠️ DEMO {nm(sid)}: ordin eșuat ({e}).'); continue
+        dt_ = 'LONG' if w == 1 else 'SHORT'
+        deals[sid] = dict(r, dir=w, dir_txt=dt_, t=now, stop=round(stop, 1) if stop else None, sid=sid, quote=px)
+        exposure += sz * r['level']
+        demo_state['opens'][day] = demo_state['opens'].get(day, 0) + 1
+        msgs.append(f"{'🟢' if w == 1 else '🟠'} DEMO {nm(sid)}: am DESCHIS {dt_} US100, {sz} contracte la ~{r['level']:.1f}" +
+                    (f", stop {stop:.1f}" if stop else '') + f" · risc {rp}% din cont · cont {demo_state['equity_pct']:+.2f}% de la start.")
+    for k in [k for k in demo_state['opens'] if k < time.strftime('%Y-%m-%d', time.gmtime(now - 14 * 86400))]: del demo_state['opens'][k]
     return msgs
