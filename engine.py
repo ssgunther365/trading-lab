@@ -44,6 +44,10 @@ R = [
     # RSI2 validate pe ~3 ani de istoric Capital.com (07.12.2026): 62-74% tranzactii pe plus, profit factor 1,4-1,8
     ('US100', '1h', 'RSI2', dict(lo=5, hi=80, tl=100, mb=24, both=0, sk=5)), ('US500', '4h', 'RSI2', dict(lo=5, hi=70, tl=100, mb=24, both=1, sk=3)),
     ('EURUSD', '4h', 'RSI2', dict(lo=5, hi=70, tl=200, mb=24, both=1, sk=3)), ('BTC', '4h', 'RSI2', dict(lo=10, hi=80, tl=100, mb=24, both=0)),
+    # Revenire la medie, alte declansatoare (07.12.2026, din testul pe ~3 ani): RSI(3), RSI2 cumulat pe 2 lumanari, %b Bollinger
+    ('EURUSD', '1h', 'MR', dict(ind='r3', th=10, tl=200, mb=24, both=0, sk=5)), ('EURUSD', '1h', 'MR', dict(ind='cum', th=10, tl=200, mb=24, both=0, sk=5)),
+    ('US500', '1h', 'MR', dict(ind='cum', th=10, tl=100, mb=24, both=0, sk=5)), ('US100', '1h', 'MR', dict(ind='pb', th=0.1, tl=200, mb=24, both=0, sk=5)),
+    ('US500', '4h', 'MR', dict(ind='r3', th=20, tl=100, mb=24, both=0, sk=5)),
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -118,6 +122,15 @@ def ema_arr(v, n):
     a = 2 / (n + 1); o = []; e = v[0]
     for i, x in enumerate(v): e = a * x + (1 - a) * e if i else v[0]; o.append(e)
     return o
+def rsi_n(c, n):
+    """RSI Wilder pe n perioade (pentru familia MR)."""
+    o = [math.nan] * len(c); up = dn = 0.0; a = 1 / n
+    for i in range(1, len(c)):
+        d = c[i] - c[i - 1]; u, w = max(d, 0), max(-d, 0)
+        if i == 1: up, dn = u, w
+        else: up, dn = a * u + (1 - a) * up, a * w + (1 - a) * dn
+        o[i] = 100.0 if dn == 0 else 100 - 100 / (1 + up / dn)
+    return o
 def rsi2(c):
     o = [math.nan] * len(c); up = dn = 0.0
     for i in range(1, len(c)):
@@ -157,6 +170,7 @@ class Ind:
     def hh(s, n): return s.get('hh%d' % n, lambda: roll(s.H, n, max))
     def ll(s, n): return s.get('ll%d' % n, lambda: roll(s.L, n, min))
     def sd(s, n): return s.get('sd%d' % n, lambda: std_arr(s.C, n))
+    def rsin(s, n): return s.get('r%d' % n, lambda: rsi_n(s.C, n))
 
 
 def nan(x): return x is None or (isinstance(x, float) and math.isnan(x))
@@ -187,6 +201,23 @@ def vote_sum(st, I):
     return I.get('vote', calc)
 
 
+def mr_val(ind, I, i):
+    """Familia MR (revenire la medie, din 07.12.2026): valoarea indicatorului si oglinda lui pentru short."""
+    if ind == 'r3': return I.rsin(3)[i], 100
+    if ind == 'cum': return (I.rsi[i] + I.rsi[i - 1]) if i else math.nan, 200
+    if ind == 'pb':
+        m, sd = I.sma(20)[i], I.sd(20)[i]
+        return ((I.C[i] - (m - 2 * sd)) / (4 * sd)) if not (nan(m) or nan(sd) or not sd) else math.nan, 1
+    return math.nan, 0
+
+
+def mr_exit(ind, I, k, d):
+    if ind == 'r3': x = I.rsin(3)[k]; return x > 60 if d == 1 else x < 40
+    if ind == 'cum': x = I.rsi[k]; return x > 65 if d == 1 else x < 35
+    if ind == 'pb': v, _ = mr_val('pb', I, k); return (not nan(v)) and (v > 0.5 if d == 1 else v < 0.5)
+    return False
+
+
 def signal(st, I, i):
     sg = raw_signal(st, I, i)
     if sg and not regime_ok(st, I, i, sg['dir']): return None
@@ -202,6 +233,13 @@ def raw_signal(st, I, i):
         v = vote_sum(st, I); k = p['k']
         if v[i] >= k and v[i - 1] < k: return dict(dir=1, stop=C[i] - 3 * a, mb=500)
         if v[i] <= -k and v[i - 1] > -k: return dict(dir=-1, stop=C[i] + 3 * a, mb=500)
+        return None
+    if f == 'MR':
+        s, (v, mir) = I.sma(p['tl'])[i], mr_val(p['ind'], I, i)
+        if nan(s) or nan(v): return None
+        sk = p.get('sk')
+        if C[i] > s and v < p['th']: return dict(dir=1, mb=p['mb'], **({'stop': C[i] - sk * a} if sk else {}))
+        if p['both'] and C[i] < s and v > mir - p['th']: return dict(dir=-1, mb=p['mb'], **({'stop': C[i] + sk * a} if sk else {}))
         return None
     if f == 'RSI2':
         s, r = I.sma(p['tl'])[i], I.rsi[i]
@@ -243,6 +281,7 @@ def raw_signal(st, I, i):
 def exit_signal(st, I, k, pos):
     p, C, f = st['p'], I.C, st['fam']
     if f == 'RSI2': return I.rsi[k] > p['hi'] if pos['dir'] == 1 else I.rsi[k] < 100 - p['hi']
+    if f == 'MR': return mr_exit(p['ind'], I, k, pos['dir'])
     if f == 'BOLL': m = I.sma(p['n'])[k]; return C[k] >= m if pos['dir'] == 1 else C[k] <= m
     if f == 'EMA': ea, eb = I.ema(p['a']), I.ema(p['b']); return ea[k] < eb[k] if pos['dir'] == 1 else ea[k] > eb[k]
     if f == 'VWAPDEV': return C[k] >= I.vwap[k] if pos['dir'] == 1 else C[k] <= I.vwap[k]
