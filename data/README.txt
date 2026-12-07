@@ -1,0 +1,25 @@
+Istoric Capital.com (pret mijlociu, UTC), descarcat 2026-12-07 14:08
+US100 15m: 70871 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/US100?resolution=MINUTE_15&max=1000&from=2023-12-06T16:39:00&to=2023-12-16T01:39:00: HTTP 404 b'{"err)
+US100 1h: 18584 lumanari de la 2023-11-08
+US500 15m: 70771 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/US500?resolution=MINUTE_15&max=1000&from=2023-12-06T16:42:00&to=2023-12-16T01:42:00: HTTP 404 b'{"err)
+US500 1h: 18565 lumanari de la 2023-11-08
+US30 15m: 70861 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/US30?resolution=MINUTE_15&max=1000&from=2023-12-06T16:44:00&to=2023-12-16T01:44:00: HTTP 404 b'{"erro)
+US30 1h: 18574 lumanari de la 2023-11-08
+DE40 15m: 70865 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/DE40?resolution=MINUTE_15&max=1000&from=2023-12-06T16:46:00&to=2023-12-16T01:46:00: HTTP 404 b'{"erro)
+DE40 1h: 18575 lumanari de la 2023-11-08
+UK100 15m: 70886 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/UK100?resolution=MINUTE_15&max=1000&from=2023-12-06T16:49:00&to=2023-12-16T01:49:00: HTTP 404 b'{"err)
+UK100 1h: 18612 lumanari de la 2023-11-08
+GOLD 15m: 69417 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/GOLD?resolution=MINUTE_15&max=1000&from=2023-12-06T16:51:00&to=2023-12-16T01:51:00: HTTP 404 b'{"erro)
+GOLD 1h: 18196 lumanari de la 2023-11-08
+SILVER 15m: 69411 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/SILVER?resolution=MINUTE_15&max=1000&from=2023-12-06T16:53:00&to=2023-12-16T01:53:00: HTTP 404 b'{"er)
+SILVER 1h: 18196 lumanari de la 2023-11-08
+OIL_CRUDE 15m: 69377 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/OIL_CRUDE?resolution=MINUTE_15&max=1000&from=2023-12-06T16:55:00&to=2023-12-16T01:55:00: HTTP 404 b'{)
+OIL_CRUDE 1h: 18193 lumanari de la 2023-11-08
+EURUSD 15m: 73018 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/EURUSD?resolution=MINUTE_15&max=1000&from=2023-12-06T16:57:00&to=2023-12-16T01:57:00: HTTP 404 b'{"er)
+EURUSD 1h: 19128 lumanari de la 2023-11-08
+GBPUSD 15m: 73019 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/GBPUSD?resolution=MINUTE_15&max=1000&from=2023-12-06T17:00:00&to=2023-12-16T02:00:00: HTTP 404 b'{"er)
+GBPUSD 1h: 19128 lumanari de la 2023-11-08
+USDJPY 15m: 72965 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/USDJPY?resolution=MINUTE_15&max=1000&from=2023-12-06T17:02:00&to=2023-12-16T02:02:00: HTTP 404 b'{"er)
+USDJPY 1h: 19128 lumanari de la 2023-11-08
+BTCUSD 15m: 101449 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/BTCUSD?resolution=MINUTE_15&max=1000&from=2023-12-06T17:04:00&to=2023-12-16T02:04:00: HTTP 404 b'{"er)
+BTCUSD 1h: 26617 lumanari de la 2023-11-08
