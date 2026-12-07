@@ -45,6 +45,10 @@ jobs:
               git diff --cached --quiet || git commit -m "stare $(date -u +%Y-%m-%dT%H:%M)" -q
               git pull --rebase -q && git push -q || echo "push esuat"
             fi
+            # la fiecare 3 ore (00:20, 03:20, ... UTC) porneste verificarea strategiilor + dashboard-ul (cron-ul GitHub nu e de incredere)
+            if [ $(( 10#$(date -u +%H) % 3 )) -eq 0 ] && [ $(( 10#$(date -u +%M) )) -ge 20 ] && [ $(( 10#$(date -u +%M) )) -lt 25 ]; then
+              gh workflow run research.yml --ref main || echo "nu am putut porni cercetarea"
+            fi
             now=$(date +%s); sleep $(( 300 - now % 300 + 40 ))
           done
       - name: Porneste urmatorul job din bucla
