@@ -1,0 +1,35 @@
+name: Istoric preturi
+# Rulat manual: descarca istoric lung de la Capital.com pentru cercetare (doar citire de preturi, cont DEMO).
+on:
+  workflow_dispatch:
+    inputs:
+      years: {description: 'Cati ani in urma', default: '3'}
+      epics: {description: 'Instrumente', default: 'US100,US500,US30,DE40,UK100,GOLD,SILVER,OIL_CRUDE,EURUSD,GBPUSD,USDJPY,BTCUSD'}
+
+permissions:
+  contents: write
+
+jobs:
+  hist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      CAP_API_KEY: ${{ secrets.CAP_API_KEY }}
+      CAP_IDENTIFIER: ${{ secrets.CAP_IDENTIFIER }}
+      CAP_PASSWORD: ${{ secrets.CAP_PASSWORD }}
+      YEARS: ${{ inputs.years }}
+      EPICS: ${{ inputs.epics }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Descarca istoricul
+        run: python hist.py
+      - name: Salveaza
+        run: |
+          git config user.name "lab-bot"
+          git config user.email "lab-bot@users.noreply.github.com"
+          git add data
+          git commit -m "istoric preturi $(date -u +%Y-%m-%d)" -q || true
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break || sleep 10; done
