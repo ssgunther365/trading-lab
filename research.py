@@ -47,7 +47,7 @@ def hist_yahoo(sym, tf):
             for k, a in sorted(g.items()) if k + 14400 <= NOW]
 
 
-HIST_VER = 'cap3y'   # schimba valoarea ca sa refaci backtestul imediat (de ex. dupa ce se descarca istoric nou)
+HIST_VER = 'cap3y-fin'   # schimba valoarea ca sa refaci backtestul imediat (de ex. dupa ce se descarca istoric nou)
 
 
 def hist_cap_file(epic, tf):
@@ -124,6 +124,15 @@ def metrics(trades, closes=None):
     return r
 
 
+def hold_cu_finantare(r, m, t0, t1):
+    """Hold-ul pe CFD plateste finantare in fiecare noapte (si pentru weekend): o scadem, ca sa comparam corect."""
+    if not r.get('n') or r.get('hold') is None: return r
+    fin = MK[m].get('fin', 0) * 100 * (t1 - t0) / 86400
+    r['hold_brut'] = r['hold']; r['hold'] = round(r['hold'] - fin, 2); r['finantare_hold'] = round(fin, 2)
+    r['bate_hold'] = r['net'] / max(r['dd'], 0.5) > r['hold'] / max(r['hold_dd'], 0.5)
+    return r
+
+
 def check(r, g):
     """Intoarce lista de praguri picate (goala = a trecut)."""
     if not r.get('n'): return ['nicio tranzacție']
@@ -157,7 +166,7 @@ def backtest_all():
             day = lambda t: dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime('%Y-%m-%d')
             res[st['id']] = dict(
                 perioada=[day(B[0]['t']), day(cut), day(B[-1]['t'])], bars=len(B),
-                is_=metrics(ins, cin), oos=metrics(oos, cout),
+                is_=hold_cu_finantare(metrics(ins, cin), st['m'], B[0]['t'], cut), oos=hold_cu_finantare(metrics(oos, cout), st['m'], cut, B[-1]['t']),
                 mc_dd95=monte_carlo([t['net'] for t in tr]),
                 curba=[round(sum(x['net'] for x in tr[:i + 1]), 2) for i in range(len(tr))][-300:])
         except Exception as e:
