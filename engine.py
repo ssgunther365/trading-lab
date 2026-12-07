@@ -17,17 +17,16 @@ MK = {
 }
 R = [
     ('US100', '15m', 'EMA', dict(a=9, b=21)), ('US100', '15m', 'EMA', dict(a=20, b=50)), ('US100', '5m', 'EMA', dict(a=50, b=200)),
-    ('US100', '5m', 'BRK', dict(N=48, tm=3)), ('US100', '15m', 'RSI2', dict(lo=10, hi=70, tl=200, mb=24, both=1)),
+    ('US100', '5m', 'BRK', dict(N=48, tm=3)),
     ('US100', '1h', 'RSI2', dict(lo=5, hi=80, tl=100, mb=24, both=0)), ('US100', '4h', 'RSI2', dict(lo=10, hi=70, tl=200, mb=24, both=1)),
     ('US100', '4h', 'SWEEP', dict(N=24, k=2, tl=100)),
     ('US500', '15m', 'EMA', dict(a=9, b=21)), ('US500', '5m', 'EMA', dict(a=50, b=200)), ('US500', '15m', 'SWEEP', dict(N=24, k=3, tl=100)),
-    ('US500', '15m', 'RSI2', dict(lo=10, hi=70, tl=200, mb=24, both=1)), ('US500', '4h', 'RSI2', dict(lo=10, hi=70, tl=200, mb=24, both=1)),
+    ('US500', '4h', 'RSI2', dict(lo=10, hi=70, tl=200, mb=24, both=1)),
     ('US500', '4h', 'SWEEP', dict(N=24, k=2, tl=100)),
     ('GOLD', '15m', 'RSI2', dict(lo=5, hi=80, tl=100, mb=12, both=1)), ('GOLD', '15m', 'BOLL', dict(n=20, k=2, tl=200)),
-    ('GOLD', '5m', 'RSI2', dict(lo=5, hi=80, tl=100, mb=12, both=1)), ('GOLD', '15m', 'EMA', dict(a=9, b=21)),
-    ('BTC', '15m', 'RSI2', dict(lo=10, hi=70, tl=200, mb=24, both=1)), ('BTC', '5m', 'BOLL', dict(n=20, k=2.5, tl=200)),
-    ('BTC', '4h', 'RSI2', dict(lo=10, hi=70, tl=200, mb=24, both=1)), ('BTC', '15m', 'EMA', dict(a=9, b=21)),
-    ('ETH', '15m', 'RSI2', dict(lo=10, hi=70, tl=200, mb=24, both=1)), ('ETH', '4h', 'RSI2', dict(lo=10, hi=70, tl=200, mb=24, both=1)),
+    ('GOLD', '15m', 'EMA', dict(a=9, b=21)),
+    ('BTC', '4h', 'RSI2', dict(lo=10, hi=70, tl=200, mb=24, both=1)),
+    ('ETH', '4h', 'RSI2', dict(lo=10, hi=70, tl=200, mb=24, both=1)),
     ('US100', '15m', 'EMA', dict(a=12, b=26)), ('US100', '15m', 'BRK', dict(N=48, tm=3)),
     ('US500', '15m', 'EMA', dict(a=8, b=21)), ('US500', '15m', 'BRK', dict(N=48, tm=3)), ('US500', '5m', 'BRK', dict(N=48, tm=3)),
     ('DAX', '15m', 'EMA', dict(a=9, b=21)), ('DAX', '15m', 'BRK', dict(N=48, tm=3)), ('DAX', '5m', 'BRK', dict(N=48, tm=3)),
@@ -35,19 +34,21 @@ R = [
     ('US100', '15m', 'EMA', dict(a=9, b=21, tr=3)), ('US500', '15m', 'EMA', dict(a=9, b=21, tr=3)),   # trend + trailing-stop 3xATR
     # Filtru de regim (din 07.12.2026): long doar peste media lunga, short doar sub ea (rg = lungimea mediei, in lumanari)
     ('US100', '15m', 'EMA', dict(a=9, b=21, rg=400)), ('US500', '15m', 'EMA', dict(a=9, b=21, rg=400)),
-    ('BTC', '15m', 'EMA', dict(a=9, b=21, rg=400)), ('GOLD', '15m', 'EMA', dict(a=9, b=21, rg=400)),
+    ('GOLD', '15m', 'EMA', dict(a=9, b=21, rg=400)),
     ('US100', '5m', 'BRK', dict(N=48, tm=3, rg=600)), ('US500', '5m', 'BRK', dict(N=48, tm=3, rg=600)),
     ('US100', '15m', 'BRK', dict(N=48, tm=3, rg=400)), ('DAX', '5m', 'BRK', dict(N=48, tm=3, rg=600)),
     # Vot intre strategii (din 07.12.2026): intra doar cand cel putin k strategii de pe aceeasi piata si interval sunt de acord
     ('US100', '15m', 'VOTE', dict(k=2)), ('US100', '15m', 'VOTE', dict(k=3)), ('US500', '15m', 'VOTE', dict(k=2)),
-    ('BTC', '15m', 'VOTE', dict(k=2)), ('US100', '5m', 'VOTE', dict(k=2)),
+    ('US100', '5m', 'VOTE', dict(k=2)),
+    # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
+    # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
 def sid(m, tf, fam, p): return f"{m}_{tf}_{fam}_" + '-'.join(str(v) for v in p.values())
 S = [dict(id=sid(*r), m=r[0], tf=r[1], fam=r[2], p=r[3]) for r in R]
 # Strategiile de ALERTA (notificare la fiecare semnal) si cea executata AUTOMAT pe DEMO
 ALERT_IDS = ['US100_1h_RSI2_5-80-100-24-0', 'US100_4h_RSI2_10-70-200-24-1', 'US500_4h_RSI2_10-70-200-24-1',
              'US100_4h_SWEEP_24-2-100', 'US500_4h_SWEEP_24-2-100', 'US100_15m_EMA_9-21']
-DEMO_IDS = ['US100_15m_EMA_9-21', 'US100_5m_BRK_48-3']   # executate AUTOMAT pe DEMO
+DEMO_IDS = ['US100_15m_EMA_9-21']   # executate AUTOMAT pe DEMO (din 07.12: doar strategii care trec verificarea)
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
 CAP_RES = {'5m': 'MINUTE_5', '15m': 'MINUTE_15'}
