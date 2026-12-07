@@ -59,6 +59,11 @@ h2{font-size:20px;margin:0 0 12px}.mute{color:var(--mute)}.scroll{overflow-x:aut
 <style>.dk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:700px){.dk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dk div{background:var(--card);border-radius:10px;padding:12px}.dk b{display:block;font-size:24px;font-weight:800;white-space:nowrap}.dk span{font-size:13px;color:var(--mute)}
 .openp{margin-top:10px;background:var(--card);border-radius:10px;padding:12px;font-size:15px}.est{color:var(--mute);font-size:12px}</style>
+<style>.fg{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}.fg div{background:var(--card);border-radius:10px;padding:8px 12px;font-size:14px}.fg b{font-size:18px}
+.up{color:var(--green)}.dn{color:var(--red)}td.l{text-align:left}</style>
+<section class="band" id="scan"><h2>Scanner piețe <span class="mute" style="font-size:13px;font-weight:400" id="supd">se încarcă…</span></h2>
+<div class="fg" id="fg"></div><div class="scroll"><table id="stb"></table></div>
+<div class="mute" style="font-size:12px;margin-top:6px">Trend: prețul față de mediile de 50 și 200 de ore. Volatilitate: unde e ATR-ul de acum față de ultimele 300 de ore (100 = cea mai mare). Sentiment: cât la sută din clienții Capital.com sunt pe long. Perspectiva 24h e statistică, nu o predicție sigură: din ~3 ani de istoric, în toate momentele cu aceeași stare (trend + zona RSI2), cât de des a crescut prețul în următoarele 24h, randamentul median și intervalul în care au căzut 80% din cazuri. Se actualizează la o oră.</div></section>
 <section class="band" id="demo"><h2>Cont DEMO <span class="mute" style="font-size:13px;font-weight:400" id="dupd">se încarcă…</span></h2>
 <div class="dk" id="dk"></div><div class="openp" id="dopen"></div>
 <h3 style="font-size:15px;margin:18px 0 8px">Ultimele tranzacții</h3><div class="scroll"><table id="dtr"></table></div>
@@ -119,19 +124,28 @@ function pick(id,scroll){sel=id;const r=rows.find(x=>x.id===id);tbl();eqc();
  if(scroll)document.getElementById('detail').scrollIntoView({behavior:'smooth'})}
 const G=D.gates;document.getElementById('gates').innerHTML=`<b>Praguri.</b> Backtest: min ${G.backtest.min_trades} tranzacții, profit factor ≥ ${G.backtest.min_pf}, cădere ≤ ${G.backtest.max_dd}%, Sortino ≥ ${G.backtest.min_sortino}, bate hold-ul la același risc, fără tranzacție norocoasă. Out of sample (ultimele ${Math.round((1-G.is_share)*100)}% din date): min ${G.oos.min_trades} tranzacții, PF ≥ ${G.oos.min_pf}, net pozitiv. Forward: min ${G.forward.min_trades} tranzacții și ${G.forward.min_days} zile, PF ≥ ${G.forward.min_pf}, cădere ≤ ${G.forward.max_dd}%, Monte Carlo ≤ ${G.forward.max_mc_dd}%. LIVE se pornește doar manual. Backtest pe ~3 ani de istoric Capital.com (indici, aur, EUR/USD) și Binance (crypto); laboratorul live folosește prețurile Capital.com.`;
 const RAW='https://raw.githubusercontent.com/ssgunther365/trading-lab/main/state/';
-const NMD={'US100_1h_RSI2_5-80-100-24-0-5':'US100 RSI2 1h','US100_15m_EMA_9-21':'US100 trend 15m','US100_5m_BRK_48-3':'US100 breakout 5m'};
+const MRN={r3:'RSI3',cum:'RSI2 cumulat',pb:'Bollinger %b'};
+const NMD=new Proxy({'US100_15m_EMA_9-21':'US100 trend 15m','US100_5m_BRK_48-3':'US100 breakout 5m'},{get:(o,k)=>o[k]||(typeof k==='string'&&k.includes('_')?(()=>{const p=k.split('_');return p[0]+' '+(p[2]==='MR'?(MRN[p[3].split('-')[0]]||'MR'):p[2])+' '+p[1]})():undefined)});
 const ro2=x=>new Date(x*1000).toLocaleString('ro-RO',{timeZone:'Europe/Bucharest',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 async function demo(){try{
  const d=await fetch(RAW+'demo_state.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
  const cl=(d.closed||[]).map(c=>{const ex=c.exit||c.stop||0,est=!c.exit&&!!c.stop;return {...c,ex,est,p:c.pnl!=null?c.pnl:(ex&&c.level?c.dir*(ex/c.level-1)*100:null)}});
  const kn=cl.filter(c=>c.p!=null),w=kn.filter(c=>c.p>0).length,op=Object.entries(d.deals||{}).filter(([k,v])=>v);
  document.getElementById('dk').innerHTML=[[(d.equity_pct>0?'+':'')+f(d.equity_pct)+'%','cont de la start'],[cl.length,'tranzacții închise'],[kn.length?Math.round(100*w/kn.length)+'%':'–','tranzacții pe plus'],[op.length?'da':'nu','poziție deschisă']].map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
- document.getElementById('dopen').innerHTML=op.length?op.map(([k,v])=>`<b>${esc(v.dir_txt)} US100</b> · ${esc(NMD[k]||k)} · intrare ${f(v.level,1)} · stop ${v.stop?f(v.stop,1):'–'} · ${esc(v.size)} contracte · din ${esc(ro2(v.t))}`).join('<br>'):'<span class="mute">Nicio poziție deschisă acum. Strategia activă pe demo: '+esc((d.armed_ids||[]).slice(-1).map(k=>NMD[k]||k).join(''))+'</span>';
- document.getElementById('dtr').innerHTML='<thead><tr><th>Închisă</th><th>Strategie</th><th>Dir.</th><th>Intrare</th><th>Ieșire</th><th>Rezultat</th></tr></thead><tbody>'+cl.slice(-15).reverse().map(c=>`<tr><td>${esc(ro2(c.t_exit))}</td><td>${esc(NMD[c.sid]||c.sid)}</td><td>${esc(c.dir_txt)}</td><td>${f(c.level,1)}</td><td>${c.ex?f(c.ex,1):'–'}${c.est?'<span class="est">*</span>':''}</td><td class="${sg(c.p)}">${c.p==null?'–':(c.p>0?'+':'')+f(c.p)+'%'}</td></tr>`).join('')+'</tbody>';
+ document.getElementById('dopen').innerHTML=op.length?op.map(([k,v])=>`<b>${esc(v.dir_txt)} ${esc(v.epic||'US100')}</b> · ${esc(NMD[k]||k)} · intrare ${f(v.level,v.level<50?5:1)} · stop ${v.stop?f(v.stop,v.stop<50?5:1):'–'} · ${esc(v.size)} contracte · din ${esc(ro2(v.t))}`).join('<br>'):'<span class="mute">Nicio poziție deschisă acum. Strategii active pe demo: '+esc((d.armed_ids||[]).filter(k=>!['US100_15m_EMA_9-21','US100_5m_BRK_48-3'].includes(k)).map(k=>NMD[k]||k).join(', '))+'</span>';
+ document.getElementById('dtr').innerHTML='<thead><tr><th>Închisă</th><th>Strategie</th><th>Dir.</th><th>Intrare</th><th>Ieșire</th><th>Rezultat</th></tr></thead><tbody>'+cl.slice(-15).reverse().map(c=>`<tr><td>${esc(ro2(c.t_exit))}</td><td>${esc(NMD[c.sid]||c.sid)}</td><td>${esc(c.dir_txt)}</td><td>${f(c.level,c.level<50?5:1)}</td><td>${c.ex?f(c.ex,c.ex<50?5:1):'–'}${c.est?'<span class="est">*</span>':''}</td><td class="${sg(c.p)}">${c.p==null?'–':(c.p>0?'+':'')+f(c.p)+'%'}</td></tr>`).join('')+'</tbody>';
  const k=document.querySelector('#kpi div:last-child b');if(k)k.textContent=(d.equity_pct>0?'+':'')+f(d.equity_pct)+'%';
  document.getElementById('dupd').textContent='actualizat '+new Date().toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});
 }catch(e){document.getElementById('dupd').textContent='nu pot citi datele acum, reîncerc în 5 minute'}}
-demo();setInterval(demo,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)demo()});
+async function scan(){try{
+ const S=await fetch(RAW+'scanner.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+ const g=S.fear_greed||{};document.getElementById('fg').innerHTML=[['Fear & Greed acțiuni (CNN)',g.actiuni],['Fear & Greed crypto',g.crypto]].map(([n,v])=>`<div>${esc(n)}: <b>${v?esc(v.v):'–'}</b> <span class="mute">${v?esc(v.txt):'indisponibil'}</span></div>`).join('');
+ const TR={sus:'↑ crescător',jos:'↓ descrescător',mixt:'↔ mixt'};
+ document.getElementById('stb').innerHTML='<thead><tr><th>Piață</th><th>Preț</th><th>Trend</th><th>RSI2</th><th>RSI14</th><th>Volatilitate</th><th>24h</th><th>5 zile</th><th>Clienți long</th><th>Perspectiva 24h: P(sus)</th><th>median</th><th>80% între</th></tr></thead><tbody>'+
+ (S.randuri||[]).map(r=>{const o=r.perspectiva;return `<tr><td>${esc(r.epic)}</td><td>${f(r.pret,r.pret<50?5:1)}</td><td class="l ${r.trend==='sus'?'up':r.trend==='jos'?'dn':''}">${esc(TR[r.trend]||r.trend)}</td><td>${f(r.rsi2,0)}</td><td>${f(r.rsi14,0)}</td><td>${esc(r.atr_perc)}</td><td class="${sg(r.ch24)}">${f(r.ch24)}%</td><td class="${sg(r.ch120)}">${f(r.ch120)}%</td><td>${r.sentiment?f(r.sentiment.long,0)+'%':'–'}</td><td class="${o&&o.p_sus>=55?'up':o&&o.p_sus<=45?'dn':''}">${o?f(o.p_sus,0)+'%':'–'}</td><td class="${o?sg(o.med):''}">${o?f(o.med)+'%':'–'}</td><td>${o?f(o.p10)+'% … '+f(o.p90)+'%':'–'}</td></tr>`}).join('')+'</tbody>';
+ document.getElementById('supd').textContent='actualizat '+new Date(S.t*1000).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});
+}catch(e){document.getElementById('supd').textContent='încă nu sunt date (prima rulare vine în maximum o oră)'}}
+demo();scan();setInterval(()=>{demo();scan()},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){demo();scan()}});
 metro();cols();tbl();const first=rows.find(r=>r.stage==='CANDIDAT')||rows.find(r=>r.stage==='FORWARD'&&!r.rej);if(first)pick(first.id,false);
 }
 </script></body></html>'''
