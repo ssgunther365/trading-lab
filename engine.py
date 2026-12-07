@@ -56,10 +56,12 @@ S = [dict(id=sid(*r), m=r[0], tf=r[1], fam=r[2], p=r[3]) for r in R]
 # Strategiile de ALERTA (notificare la fiecare semnal) si cea executata AUTOMAT pe DEMO
 ALERT_IDS = ['US100_1h_RSI2_5-80-100-24-0', 'US100_4h_RSI2_10-70-200-24-1', 'US500_4h_RSI2_10-70-200-24-1',
              'US100_4h_SWEEP_24-2-100', 'US500_4h_SWEEP_24-2-100', 'US100_15m_EMA_9-21']
-DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5']   # executate AUTOMAT pe DEMO (din 07.12: RSI2 1h, validat pe ~3 ani)
+DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',          # executate AUTOMAT pe DEMO (din 07.12: toate
+            'US500_4h_RSI2_5-70-100-24-1-3', 'US500_1h_MR_cum-10-100-24-0-5', 'US500_4h_MR_r3-20-100-24-0-5',   # strategiile validate pe ~3 ani,
+            'EURUSD_4h_RSI2_5-70-200-24-1-3', 'EURUSD_1h_MR_r3-10-200-24-0-5', 'EURUSD_1h_MR_cum-10-200-24-0-5']  # long si short)
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
-CAP_RES = {'5m': 'MINUTE_5', '15m': 'MINUTE_15', '1h': 'HOUR'}
+CAP_RES = {'5m': 'MINUTE_5', '15m': 'MINUTE_15', '1h': 'HOUR', '4h': 'HOUR'}   # 4h = lumanari de 1h grupate pe 4h UTC
 TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '4h': 14400}
 
 
@@ -75,14 +77,26 @@ def http_json(url, headers=None, tries=3):
 
 
 def fetch_cap(cap, epic, tf):
-    j = cap.prices(epic, CAP_RES[tf], 1000)
     mid = lambda p: (float(p['bid']) + float(p['ask'])) / 2 if p.get('ask') is not None else float(p['bid'])
+    if tf == '4h':
+        F = '%Y-%m-%dT%H:%M:%S'; to = dt.datetime.utcnow().replace(minute=0, second=0, microsecond=0); P = []
+        for _ in range(3):      # ~3 x 900 ore = ~110 zile de lumanari de 1h
+            fr = to - dt.timedelta(hours=900)
+            P += cap._req('GET', f"/api/v1/prices/{epic}?resolution=HOUR&max=1000&from={fr.strftime(F)}&to={to.strftime(F)}")[0].get('prices', [])
+            to = fr
+        j = dict(prices=P)
+    else:
+        j = cap.prices(epic, CAP_RES[tf], 1000)
     B = []
     for p in j.get('prices', []):
         t = int(dt.datetime.strptime(p['snapshotTimeUTC'][:19], '%Y-%m-%dT%H:%M:%S').replace(tzinfo=dt.timezone.utc).timestamp())
         B.append(dict(t=t, o=mid(p['openPrice']), h=mid(p['highPrice']), l=mid(p['lowPrice']), c=mid(p['closePrice']),
                       v=float(p.get('lastTradedVolume') or 1)))
-    B.sort(key=lambda b: b['t'])
+    B = sorted({b['t']: b for b in B}.values(), key=lambda b: b['t'])
+    if tf == '4h':
+        g = {}
+        for b in B: g.setdefault(b['t'] // 14400 * 14400, []).append(b)
+        B = [dict(t=k, o=a[0]['o'], h=max(x['h'] for x in a), l=min(x['l'] for x in a), c=a[-1]['c'], v=sum(x['v'] for x in a)) for k, a in sorted(g.items())]
     return [b for b in B if b['t'] + TFSEC[tf] <= NOW]
 
 
