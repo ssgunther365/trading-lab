@@ -56,6 +56,13 @@ h2{font-size:20px;margin:0 0 12px}.mute{color:var(--mute)}.scroll{overflow-x:aut
 <section class="band"><div class="top"><div><h1 id="title">Laboratorul de strategii</h1>
 <div class="mute" id="sub"></div></div><div class="kpi" id="kpi"></div></div>
 <div class="metro"><svg id="line" role="img" aria-label="Pipeline-ul strategiilor"></svg></div></section>
+<style>.dk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:700px){.dk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dk div{background:var(--card);border-radius:10px;padding:12px}.dk b{display:block;font-size:24px;font-weight:800;white-space:nowrap}.dk span{font-size:13px;color:var(--mute)}
+.openp{margin-top:10px;background:var(--card);border-radius:10px;padding:12px;font-size:15px}.est{color:var(--mute);font-size:12px}</style>
+<section class="band" id="demo"><h2>Cont DEMO <span class="mute" style="font-size:13px;font-weight:400" id="dupd">se încarcă…</span></h2>
+<div class="dk" id="dk"></div><div class="openp" id="dopen"></div>
+<h3 style="font-size:15px;margin:18px 0 8px">Ultimele tranzacții</h3><div class="scroll"><table id="dtr"></table></div>
+<div class="mute" style="font-size:12px;margin-top:6px">Rezultat în % din preț. La pozițiile închise de stopul de pe Capital.com, ieșirea e estimată la nivelul stopului (marcat cu *). Se actualizează singur la 5 minute.</div></section>
 <style>.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}@media(max-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .col{background:var(--card);border-radius:10px;padding:10px;min-height:80px}.col h3{font-size:13px;margin:0 0 8px;display:flex;justify-content:space-between}
 .chip{display:block;width:100%;text-align:left;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 8px;margin-bottom:6px;font:13px/1.3 Figtree,sans-serif;cursor:pointer;min-height:44px}
@@ -95,7 +102,7 @@ function cols(){document.getElementById('cols').innerHTML=ST.map(k=>{const L=row
  return `<div class="col"><h3><span>${esc(NM[k])}</span><span class="mute">${L.length}</span></h3>${L.map(r=>`<button class="chip ${r.rej?'rej':''}" data-id="${esc(r.id)}">${esc(r.m)} ${esc(r.tf)} ${esc(r.fam)}${r.demo?'<span class="tag d">DEMO</span>':''}<small>${esc(r.id.split('_').slice(3).join(' '))}</small></button>`).join('')||'<div class="mute" style="font-size:13px">—</div>'}</div>`}).join('')}
 document.getElementById('showrej').addEventListener('change',e=>{showRej=e.target.checked;cols()});
 document.getElementById('cols').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)pick(b.dataset.id,true)});
-const C=[['Strategie',r=>r.id,'l'],['Stadiu',r=>NM[r.stage]+(r.rej?' ✕':'')],['BT tr.',r=>r.bt.n],['BT PF',r=>r.bt.pf],['BT net %',r=>r.bt.net,1],['BT cădere %',r=>r.bt.dd],['OOS tr.',r=>r.oos.n],['OOS PF',r=>r.oos.pf],['OOS net %',r=>r.oos.net,1],['Fwd tr.',r=>r.fw.n],['Fwd net %',r=>r.fw.net,1],['MC cădere 95%',r=>r.mc]];
+const C=[['Strategie',r=>r.id,'l'],['Stadiu',r=>NM[r.stage]+(r.rej?' ✕':'')],['BT tr.',r=>r.bt.n],['BT câșt. %',r=>r.bt.win],['BT PF',r=>r.bt.pf],['BT net %',r=>r.bt.net,1],['BT cădere %',r=>r.bt.dd],['OOS tr.',r=>r.oos.n],['OOS câșt. %',r=>r.oos.win],['OOS PF',r=>r.oos.pf],['OOS net %',r=>r.oos.net,1],['Fwd tr.',r=>r.fw.n],['Fwd câșt. %',r=>r.fw.win],['Fwd net %',r=>r.fw.net,1],['MC cădere 95%',r=>r.mc]];
 function tbl(){const L=[...rows].sort((a,b)=>sortK==='stage'?(ST.indexOf(b.stage)-ST.indexOf(a.stage))||(a.rej-b.rej):((b.oos.net??-1e9)-(a.oos.net??-1e9)));
  document.getElementById('tbl').innerHTML='<thead><tr>'+C.map((c,i)=>`<th data-i="${i}">${esc(c[0])}</th>`).join('')+'</tr></thead><tbody>'+L.map(r=>`<tr data-id="${esc(r.id)}" class="${r.id===sel?'sel':''}">`+C.map(c=>{const v=c[1](r);return `<td class="${c[2]===1?sg(v):''}">${typeof v==='number'?f(v,c[0].includes('tr.')?0:2):esc(v??'–')}</td>`}).join('')+'</tr>').join('')+'</tbody>'}
 document.getElementById('tbl').addEventListener('click',e=>{const th=e.target.closest('th');if(th){sortK=sortK==='stage'?'oos':'stage';tbl();return}const tr=e.target.closest('tr[data-id]');if(tr)pick(tr.dataset.id,false)});
@@ -110,7 +117,21 @@ function pick(id,scroll){sel=id;const r=rows.find(x=>x.id===id);tbl();eqc();
  document.getElementById('why').innerHTML=`<b>${esc(NM[r.stage])}${r.rej?' · respinsă':''}</b><br>${esc(r.why)}${r.per?`<br><span class="mute">Antrenament ${esc(r.per[0])} → ${esc(r.per[1])}, out of sample ${esc(r.per[1])} → ${esc(r.per[2])}</span>`:''}${r.bt.hold!=null?`<br><span class="mute">Hold în antrenament: ${f(r.bt.hold)}% (cădere ${f(r.bt.hold_dd)}%)</span>`:''}`;
  document.getElementById('hist').innerHTML=(r.hist||[]).map(h=>`<div class="mute">${esc(h.t)}: ${esc(NM[h.din]||'nou')} → ${esc(NM[h.in_])}</div>`).join('');
  if(scroll)document.getElementById('detail').scrollIntoView({behavior:'smooth'})}
-const G=D.gates;document.getElementById('gates').innerHTML=`<b>Praguri.</b> Backtest: min ${G.backtest.min_trades} tranzacții, profit factor ≥ ${G.backtest.min_pf}, cădere ≤ ${G.backtest.max_dd}%, Sortino ≥ ${G.backtest.min_sortino}, bate hold-ul la același risc, fără tranzacție norocoasă. Out of sample (ultimele ${Math.round((1-G.is_share)*100)}% din date): min ${G.oos.min_trades} tranzacții, PF ≥ ${G.oos.min_pf}, net pozitiv. Forward: min ${G.forward.min_trades} tranzacții și ${G.forward.min_days} zile, PF ≥ ${G.forward.min_pf}, cădere ≤ ${G.forward.max_dd}%, Monte Carlo ≤ ${G.forward.max_mc_dd}%. LIVE se pornește doar manual. Backtest pe date Yahoo/Binance; laboratorul live folosește prețurile Capital.com.`;
+const G=D.gates;document.getElementById('gates').innerHTML=`<b>Praguri.</b> Backtest: min ${G.backtest.min_trades} tranzacții, profit factor ≥ ${G.backtest.min_pf}, cădere ≤ ${G.backtest.max_dd}%, Sortino ≥ ${G.backtest.min_sortino}, bate hold-ul la același risc, fără tranzacție norocoasă. Out of sample (ultimele ${Math.round((1-G.is_share)*100)}% din date): min ${G.oos.min_trades} tranzacții, PF ≥ ${G.oos.min_pf}, net pozitiv. Forward: min ${G.forward.min_trades} tranzacții și ${G.forward.min_days} zile, PF ≥ ${G.forward.min_pf}, cădere ≤ ${G.forward.max_dd}%, Monte Carlo ≤ ${G.forward.max_mc_dd}%. LIVE se pornește doar manual. Backtest pe ~3 ani de istoric Capital.com (indici, aur, EUR/USD) și Binance (crypto); laboratorul live folosește prețurile Capital.com.`;
+const RAW='https://raw.githubusercontent.com/ssgunther365/trading-lab/main/state/';
+const NMD={'US100_1h_RSI2_5-80-100-24-0-5':'US100 RSI2 1h','US100_15m_EMA_9-21':'US100 trend 15m','US100_5m_BRK_48-3':'US100 breakout 5m'};
+const ro2=x=>new Date(x*1000).toLocaleString('ro-RO',{timeZone:'Europe/Bucharest',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+async function demo(){try{
+ const d=await fetch(RAW+'demo_state.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+ const cl=(d.closed||[]).map(c=>{const ex=c.exit||c.stop||0,est=!c.exit&&!!c.stop;return {...c,ex,est,p:c.pnl!=null?c.pnl:(ex&&c.level?c.dir*(ex/c.level-1)*100:null)}});
+ const kn=cl.filter(c=>c.p!=null),w=kn.filter(c=>c.p>0).length,op=Object.entries(d.deals||{}).filter(([k,v])=>v);
+ document.getElementById('dk').innerHTML=[[(d.equity_pct>0?'+':'')+f(d.equity_pct)+'%','cont de la start'],[cl.length,'tranzacții închise'],[kn.length?Math.round(100*w/kn.length)+'%':'–','tranzacții pe plus'],[op.length?'da':'nu','poziție deschisă']].map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+ document.getElementById('dopen').innerHTML=op.length?op.map(([k,v])=>`<b>${esc(v.dir_txt)} US100</b> · ${esc(NMD[k]||k)} · intrare ${f(v.level,1)} · stop ${v.stop?f(v.stop,1):'–'} · ${esc(v.size)} contracte · din ${esc(ro2(v.t))}`).join('<br>'):'<span class="mute">Nicio poziție deschisă acum. Strategia activă pe demo: '+esc((d.armed_ids||[]).slice(-1).map(k=>NMD[k]||k).join(''))+'</span>';
+ document.getElementById('dtr').innerHTML='<thead><tr><th>Închisă</th><th>Strategie</th><th>Dir.</th><th>Intrare</th><th>Ieșire</th><th>Rezultat</th></tr></thead><tbody>'+cl.slice(-15).reverse().map(c=>`<tr><td>${esc(ro2(c.t_exit))}</td><td>${esc(NMD[c.sid]||c.sid)}</td><td>${esc(c.dir_txt)}</td><td>${f(c.level,1)}</td><td>${c.ex?f(c.ex,1):'–'}${c.est?'<span class="est">*</span>':''}</td><td class="${sg(c.p)}">${c.p==null?'–':(c.p>0?'+':'')+f(c.p)+'%'}</td></tr>`).join('')+'</tbody>';
+ const k=document.querySelector('#kpi div:last-child b');if(k)k.textContent=(d.equity_pct>0?'+':'')+f(d.equity_pct)+'%';
+ document.getElementById('dupd').textContent='actualizat '+new Date().toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});
+}catch(e){document.getElementById('dupd').textContent='nu pot citi datele acum, reîncerc în 5 minute'}}
+demo();setInterval(demo,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)demo()});
 metro();cols();tbl();const first=rows.find(r=>r.stage==='CANDIDAT')||rows.find(r=>r.stage==='FORWARD'&&!r.rej);if(first)pick(first.id,false);
 }
 </script></body></html>'''
