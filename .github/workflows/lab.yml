@@ -38,6 +38,8 @@ jobs:
           while [ $SECONDS -lt $end ]; do
             git pull --rebase --autostash -q || true
             python run.py || echo "rulare esuata"
+            # o data pe ora (in primele 5 minute): scanner de piete + perspectiva statistica + sentiment (state/scanner.json)
+            if [ $(( 10#$(date -u +%M) )) -lt 5 ]; then python scanner.py || echo "scanner esuat"; fi
             # salvam starea la fiecare sfert de ora si imediat ce s-a intamplat ceva pe DEMO
             q=$(( 10#$(date -u +%M) % 15 ))
             if [ $q -lt 5 ] || ! git diff --quiet -- state/demo_state.json; then
