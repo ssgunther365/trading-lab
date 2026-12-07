@@ -47,8 +47,28 @@ def hist_yahoo(sym, tf):
             for k, a in sorted(g.items()) if k + 14400 <= NOW]
 
 
+HIST_VER = 'cap3y'   # schimba valoarea ca sa refaci backtestul imediat (de ex. dupa ce se descarca istoric nou)
+
+
+def hist_cap_file(epic, tf):
+    """Istoric lung descarcat de la Capital.com (workflow 'Istoric preturi', fisierele data/<EPIC>_<TF>.csv.gz)."""
+    import gzip
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', f"{epic}_{'1h' if tf == '4h' else tf}.csv.gz")
+    if not os.path.exists(f): return None
+    with gzip.open(f, 'rt') as fh:
+        B = [dict(t=int(x['t']), o=float(x['o']), h=float(x['h']), l=float(x['l']), c=float(x['c']), v=float(x['v'] or 1)) for x in csv.DictReader(fh)]
+    if tf != '4h': return [b for b in B if b['t'] + TFSEC[tf] <= NOW]
+    g = {}
+    for b in B: g.setdefault(b['t'] // 14400 * 14400, []).append(b)
+    return [dict(t=k, o=a[0]['o'], h=max(x['h'] for x in a), l=min(x['l'] for x in a), c=a[-1]['c'], v=sum(x['v'] for x in a))
+            for k, a in sorted(g.items()) if k + 14400 <= NOW]
+
+
 def history(m, tf):
     mk = MK[m]
+    if mk.get('epic'):
+        B = hist_cap_file(mk['epic'], tf)
+        if B and len(B) >= 500: return B
     if mk['src'] == 'bn':
         return hist_binance(mk['sym'], tf, {'5m': 20000, '15m': 20000, '1h': 8760, '4h': 4400}[tf])
     return hist_yahoo(mk['sym'], tf)
@@ -171,9 +191,9 @@ def advance(P, sid, stage, why):
 def run(force=False):
     R = load('research.json', {})
     errs = []
-    if force or NOW - R.get('t', 0) > BT_EVERY:
+    if force or NOW - R.get('t', 0) > BT_EVERY or R.get('v') != HIST_VER:
         bt, errs = backtest_all()
-        R = dict(t=NOW, bt=bt, errs=errs)
+        R = dict(t=NOW, bt=bt, errs=errs, v=HIST_VER)
         save('research.json', R)
     bt = R.get('bt', {})
     P = load('pipeline.json', {})
