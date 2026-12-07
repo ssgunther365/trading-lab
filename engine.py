@@ -14,6 +14,7 @@ MK = {
     'US500': dict(cost=0.0003, fin=0.00025, src='yh', sym='ES%3DF', epic='US500'),
     'GOLD': dict(cost=0.0004, fin=0.00025, src='yh', sym='GC%3DF', epic='GOLD'),
     'DAX': dict(cost=0.0003, fin=0.00025, src='yh', sym='%5EGDAXI', epic='DE40'),
+    'EURUSD': dict(cost=0.0001, fin=0.0001, src='yh', sym='EURUSD%3DX', epic='EURUSD'),
 }
 R = [
     ('US100', '15m', 'EMA', dict(a=9, b=21)), ('US100', '15m', 'EMA', dict(a=20, b=50)), ('US100', '5m', 'EMA', dict(a=50, b=200)),
@@ -40,6 +41,9 @@ R = [
     # Vot intre strategii (din 07.12.2026): intra doar cand cel putin k strategii de pe aceeasi piata si interval sunt de acord
     ('US100', '15m', 'VOTE', dict(k=2)), ('US100', '15m', 'VOTE', dict(k=3)), ('US500', '15m', 'VOTE', dict(k=2)),
     ('US100', '5m', 'VOTE', dict(k=2)),
+    # RSI2 validate pe ~3 ani de istoric Capital.com (07.12.2026): 62-74% tranzactii pe plus, profit factor 1,4-1,8
+    ('US100', '1h', 'RSI2', dict(lo=5, hi=80, tl=100, mb=24, both=0, sk=5)), ('US500', '4h', 'RSI2', dict(lo=5, hi=70, tl=100, mb=24, both=1, sk=3)),
+    ('EURUSD', '4h', 'RSI2', dict(lo=5, hi=70, tl=200, mb=24, both=1, sk=3)), ('BTC', '4h', 'RSI2', dict(lo=10, hi=80, tl=100, mb=24, both=0)),
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -48,10 +52,10 @@ S = [dict(id=sid(*r), m=r[0], tf=r[1], fam=r[2], p=r[3]) for r in R]
 # Strategiile de ALERTA (notificare la fiecare semnal) si cea executata AUTOMAT pe DEMO
 ALERT_IDS = ['US100_1h_RSI2_5-80-100-24-0', 'US100_4h_RSI2_10-70-200-24-1', 'US500_4h_RSI2_10-70-200-24-1',
              'US100_4h_SWEEP_24-2-100', 'US500_4h_SWEEP_24-2-100', 'US100_15m_EMA_9-21']
-DEMO_IDS = ['US100_15m_EMA_9-21']   # executate AUTOMAT pe DEMO (din 07.12: doar strategii care trec verificarea)
+DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5']   # executate AUTOMAT pe DEMO (din 07.12: RSI2 1h, validat pe ~3 ani)
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
-CAP_RES = {'5m': 'MINUTE_5', '15m': 'MINUTE_15'}
+CAP_RES = {'5m': 'MINUTE_5', '15m': 'MINUTE_15', '1h': 'HOUR'}
 TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '4h': 14400}
 
 
@@ -202,8 +206,9 @@ def raw_signal(st, I, i):
     if f == 'RSI2':
         s, r = I.sma(p['tl'])[i], I.rsi[i]
         if nan(s): return None
-        if C[i] > s and r < p['lo']: return dict(dir=1, mb=p['mb'])
-        if p['both'] and C[i] < s and r > 100 - p['lo']: return dict(dir=-1, mb=p['mb'])
+        sk = p.get('sk')                                         # stop de siguranta la sk x ATR (din 07.12.2026)
+        if C[i] > s and r < p['lo']: return dict(dir=1, mb=p['mb'], **({'stop': C[i] - sk * a} if sk else {}))
+        if p['both'] and C[i] < s and r > 100 - p['lo']: return dict(dir=-1, mb=p['mb'], **({'stop': C[i] + sk * a} if sk else {}))
     elif f == 'BOLL':
         m, sd, s = I.sma(p['n'])[i], I.sd(p['n'])[i], I.sma(p['tl'])[i]
         if nan(sd) or nan(s): return None
