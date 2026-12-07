@@ -33,6 +33,14 @@ R = [
     ('DAX', '15m', 'EMA', dict(a=9, b=21)), ('DAX', '15m', 'BRK', dict(N=48, tm=3)), ('DAX', '5m', 'BRK', dict(N=48, tm=3)),
     ('GOLD', '15m', 'BRK', dict(N=48, tm=3)),
     ('US100', '15m', 'EMA', dict(a=9, b=21, tr=3)), ('US500', '15m', 'EMA', dict(a=9, b=21, tr=3)),   # trend + trailing-stop 3xATR
+    # Filtru de regim (din 07.12.2026): long doar peste media lunga, short doar sub ea (rg = lungimea mediei, in lumanari)
+    ('US100', '15m', 'EMA', dict(a=9, b=21, rg=400)), ('US500', '15m', 'EMA', dict(a=9, b=21, rg=400)),
+    ('BTC', '15m', 'EMA', dict(a=9, b=21, rg=400)), ('GOLD', '15m', 'EMA', dict(a=9, b=21, rg=400)),
+    ('US100', '5m', 'BRK', dict(N=48, tm=3, rg=600)), ('US500', '5m', 'BRK', dict(N=48, tm=3, rg=600)),
+    ('US100', '15m', 'BRK', dict(N=48, tm=3, rg=400)), ('DAX', '5m', 'BRK', dict(N=48, tm=3, rg=600)),
+    # Vot intre strategii (din 07.12.2026): intra doar cand cel putin k strategii de pe aceeasi piata si interval sunt de acord
+    ('US100', '15m', 'VOTE', dict(k=2)), ('US100', '15m', 'VOTE', dict(k=3)), ('US500', '15m', 'VOTE', dict(k=2)),
+    ('BTC', '15m', 'VOTE', dict(k=2)), ('US100', '5m', 'VOTE', dict(k=2)),
 ]
 def sid(m, tf, fam, p): return f"{m}_{tf}_{fam}_" + '-'.join(str(v) for v in p.values())
 S = [dict(id=sid(*r), m=r[0], tf=r[1], fam=r[2], p=r[3]) for r in R]
@@ -149,10 +157,47 @@ class Ind:
 def nan(x): return x is None or (isinstance(x, float) and math.isnan(x))
 
 
+def regime_ok(st, I, i, d):
+    """Filtru de regim: long doar cand pretul e peste media lunga, short doar sub ea."""
+    rg = st['p'].get('rg')
+    if not rg: return True
+    s = I.sma(rg)[i]
+    if nan(s): return False
+    return I.C[i] > s if d == 1 else I.C[i] < s
+
+
+def vote_members(st):
+    return [x for x in S if x['m'] == st['m'] and x['tf'] == st['tf'] and x['fam'] != 'VOTE']
+
+
+def vote_sum(st, I):
+    """Suma directiilor pozitiilor strategiilor-membre la fiecare lumanare (+1 long, -1 short, 0 fara pozitie)."""
+    def calc():
+        tot = [0] * len(I.T)
+        for mst in vote_members(st):
+            tr, S_ = [], dict(id=mst['id'], lastTs=-1, pos=None, pend=None, r=dict(n=0, w=0, net=0, gross=0, eq=0, peak=0, dd=0, day={}))
+            step(S_, mst, I, MK[mst['m']], [], [], tr)
+            tot = [a + b for a, b in zip(tot, tr)]
+        return tot
+    return I.get('vote', calc)
+
+
 def signal(st, I, i):
+    sg = raw_signal(st, I, i)
+    if sg and not regime_ok(st, I, i, sg['dir']): return None
+    return sg
+
+
+def raw_signal(st, I, i):
     p, C, a = st['p'], I.C, I.atr[i]
     if nan(a): return None
     f = st['fam']
+    if f == 'VOTE':
+        if i < 1: return None
+        v = vote_sum(st, I); k = p['k']
+        if v[i] >= k and v[i - 1] < k: return dict(dir=1, stop=C[i] - 3 * a, mb=500)
+        if v[i] <= -k and v[i - 1] > -k: return dict(dir=-1, stop=C[i] + 3 * a, mb=500)
+        return None
     if f == 'RSI2':
         s, r = I.sma(p['tl'])[i], I.rsi[i]
         if nan(s): return None
@@ -195,6 +240,7 @@ def exit_signal(st, I, k, pos):
     if f == 'BOLL': m = I.sma(p['n'])[k]; return C[k] >= m if pos['dir'] == 1 else C[k] <= m
     if f == 'EMA': ea, eb = I.ema(p['a']), I.ema(p['b']); return ea[k] < eb[k] if pos['dir'] == 1 else ea[k] > eb[k]
     if f == 'VWAPDEV': return C[k] >= I.vwap[k] if pos['dir'] == 1 else C[k] <= I.vwap[k]
+    if f == 'VOTE': v = vote_sum(st, I); return v[k] < p['k'] if pos['dir'] == 1 else v[k] > -p['k']
     return False
 
 
@@ -211,7 +257,7 @@ def close_trade(S_, mk, px, t, why, out, ev):
     S_['pos'] = None
 
 
-def step(S_, st, I, mk, out, ev):
+def step(S_, st, I, mk, out, ev, track=None):
     O, H, L, C, T = I.O, I.H, I.L, I.C, I.T
     for k in range(len(T)):
         if T[k] <= S_['lastTs']: continue
@@ -240,6 +286,7 @@ def step(S_, st, I, mk, out, ev):
             sg = signal(st, I, k)
             if sg: S_['pend'] = sg
         S_['lastTs'] = T[k]
+        if track is not None: track.append(S_['pos']['dir'] if S_.get('pos') else 0)
 
 
 def load(name, default):
