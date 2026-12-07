@@ -19,7 +19,7 @@ MAX_SIZE = 5.0           # plafon tehnic absolut (contracte) pe pozitie
 MAX_OPENS_PER_DAY = 16   # pentru toate strategiile la un loc
 FRESH_SEC = 600          # deschidem doar pe semnale aparute in ultimele 10 minute
 TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '4h': 14400}
-NAMES = {'US100_15m_EMA_9-21': 'trend 15m', 'US100_5m_BRK_48-3': 'breakout 5m'}
+NAMES = {'US100_15m_EMA_9-21': 'trend 15m', 'US100_5m_BRK_48-3': 'breakout 5m', 'US100_1h_RSI2_5-80-100-24-0-5': 'RSI2 1h'}
 
 
 class DemoError(Exception): pass
