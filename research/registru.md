@@ -3,7 +3,31 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-c) filtre de volatilitate pentru revenirea la medie (percentila ATR, regim calm/agitat), pe cele 8 strategii de pe demo.
+d) ieșiri mai bune (țintă fixă vs ieșire pe indicator, ieșire parțială, durată maximă), pe cele 8 strategii de pe demo și pe variantele lor cu filtru de volatilitate.
+
+## 2026-12-10 (2) · c) Filtre de volatilitate pentru revenirea la medie
+
+**Ce s-a testat (~75 de variante în total):** pe cele 8 strategii de pe demo (1.177 de tranzacții în 3 ani), fiecare tranzacție împărțită după cât de agitată era piața la intrare:
+1. ATR ca % din preț, comparat cu ultimele 500/1.500/6.000 de lumânări (percentilă) – 28 de variante.
+2. Raportul „volatilitate scurtă / volatilitate lungă” = ATR pe 24 de lumânări împărțit la media ATR pe 120/240/480 de lumânări, ca percentilă și ca prag fix (0,7–1,0) – ~47 de variante.
+Aceeași regulă pentru toate 8 strategiile (nu reglată separat), aleasă pe primele 70% și verificată pe ultimele 30%. Și în procente, și în „R” (câștig raportat la stop, adică cum arată la risc 1%/tranzacție).
+
+**Rezultat:** un filtru trece: **nu intra când piața e mult mai calmă decât de obicei** (ATR 24 < 0,75 × media ATR pe 120 de lumânări). Cele mai calme 20% din momente pierd în ambele perioade (PF 0,79 / 0,86 în R).
+
+| Toate 8 împreună (procente, cu costuri) | Primele 70% | Ultimele 30% |
+|---|---|---|
+| fără filtru | 861 tr., 73% pe plus, PF 1,48 | 314 tr., 72% pe plus, PF 1,87 |
+| cu filtru 0,75 | 700 tr., 74% pe plus, PF 1,72 | 253 tr., 77% pe plus, PF 2,36 |
+
+- La risc 1%/tranzacție (în R, pe 3 ani): fără filtru +56,5 R, cădere 9,9 R; cu filtru +64,1 R, cădere 8,1 R, cu 19% mai puține tranzacții. Platou: pragurile 0,7 / 0,75 / 0,8 și ferestrele 120 / 240 dau toate îmbunătățiri similare.
+- Pe motorul real (research.simulate) toate cele 8 variante filtrate trec pragurile automate. Exemple: US100 1h RSI2: 74% pe plus, PF 1,67 / 4,89 (era 1,47 / 2,95), cădere 4,1%; US100 1h MR pb: PF 1,57 / 1,66 (era 1,45 / 1,39), cădere 4,3% (era 6,2%); EURUSD 4h RSI2: PF 2,03 / 2,71, 90% pe plus în ultimele 30%.
+- Cele două US500 respinse automat („nu bate hold-ul”) trec cu filtru: US500 1h MR cum PF 2,05 / 2,44; US500 4h MR r3 PF 1,59 / 2,00.
+- Unde nu ajută: EURUSD 1h MR cum (PF 1,93 / 1,69 → 1,76 / 1,53, puțin mai prost). Percentila simplă a ATR (fără raport) NU e stabilă: cele mai calme momente erau bune în primele 70% și proaste în ultimele 30%.
+- Atenție: ultimele 30% (2025–2026) au fost o perioadă agitată, bună pentru revenirea la medie; PF-urile foarte mari de acolo (4–5) nu trebuie așteptate în viitor. Pe ultimele 30% fiecare strategie are doar 21–57 de tranzacții. Explicație logică: în piață calmă scăderea e mică și câștigul nu acoperă costul fix.
+
+**Adăugat în laborator:** 8 variante noi, cu parametrul `vf=0.75` (ID-urile se termină în `-0.75`), plus funcția `vol_ok` în engine.py. Strategiile vechi rămân neschimbate. Pe demo nu s-a schimbat nimic.
+
+**Propus lui Bogdan (nedecis):** după ~2–4 săptămâni de forward în laborator, înlocuirea pe demo a celor 8 strategii cu variantele lor filtrate (sau măcar a celor două US500 respinse).
 
 ## 2026-12-10 · b) Calendar și ore
 
