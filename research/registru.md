@@ -3,7 +3,33 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-b) calendar și ore: ora din zi, ziua săptămânii, început/sfârșit de lună, deplasarea peste noapte a indicilor.
+c) filtre de volatilitate pentru revenirea la medie (percentila ATR, regim calm/agitat), pe cele 8 strategii de pe demo.
+
+## 2026-12-10 · b) Calendar și ore
+
+**Ce s-a testat (42 de variante în total):**
+1. Cele 8 strategii de pe demo, despărțite pe ora de intrare (ora New York), ziua săptămânii și zi din lună. Apoi 3 filtre alese pe primele 70% din date și verificate pe ultimele 30%: fără intrări după ziua 26 a lunii, fără intrări între 18:00 și 03:00 (ora NY), fără intrări duminica/luni.
+2. Strategii de calendar separate pe US100, US500, US30, DE40 (1h): „peste noapte” (cumperi la închidere, vinzi la deschidere), „doar sesiunea de zi”, „sfârșit/început de lună” (intri cu 1–2 zile înainte de final, ieși în a 2-a/3-a/4-a zi a lunii noi). Cu costuri și finanțare.
+
+**Rezultat:** nimic nu trece.
+
+| Test | Primele 70% | Ultimele 30% |
+|---|---|---|
+| Strategiile US, fără filtru | PF 1,44, 73% pe plus | PF 1,87, 71% pe plus, +26,8% |
+| la fel, fără intrări după ziua 26 | PF 1,97 (arăta excelent) | PF 1,85, +22,3% (mai prost) |
+| la fel, fără intrări 18–03 NY | PF 1,56 | PF 1,81, +18,7% (mai prost) |
+| EURUSD, oricare din cele 3 filtre | PF ~1,8, nicio îmbunătățire | PF 1,60–1,66 față de 1,81 (mai prost) |
+| US100 peste noapte | PF 1,12 | PF 0,93 (pierde) |
+| Sesiunea de zi, toți indicii | PF 0,95–1,00 | PF 0,71–0,96 (pierde) |
+| Sfârșit/început de lună, toți indicii | PF 0,5–1,2 (pierde) | PF 1,1–14, dar doar 11 tranzacții |
+
+**Concluzii:**
+- Filtrele de calendar NU ajută strategiile existente: ce arăta bine în primele 70% (mai ales „fără sfârșit de lună”, PF 1,44 → 1,97) s-a inversat în ultimele 30%. Exemplu clar de potrivire pe trecut. Strategiile rămân cum sunt.
+- „Peste noapte” și „doar ziua” pe indici nu acoperă costul + finanțarea.
+- Efectul de sfârșit/început de lună: doar ~37 de tranzacții în 3 ani pe piață (sub minimul de 60) și pierde în primele 70%; câștigul din ultimele 30% e pe prea puține tranzacții ca să conteze.
+- Zilele cu știri mari (Fed, inflație, locuri de muncă) nu s-au putut testa: nu avem un calendar economic în date. Rămâne pentru subiectul f).
+
+**Adăugat în laborator:** nimic.
 
 ## 2026-12-08 · a) Portofoliul celor 8 strategii de pe demo
 
