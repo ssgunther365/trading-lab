@@ -1710,3 +1710,5 @@
 2026-12-10T03:45:55Z ok 0 evenimente, 0 alerte
 2026-12-10T03:50:54Z ok 0 evenimente, 0 alerte
 2026-12-10T03:55:55Z ok 0 evenimente, 0 alerte
+2026-12-10T04:00:54Z 2 semnale vechi neanuntate (rulare intarziata)
+2026-12-10T04:00:54Z ok 2 evenimente, 0 alerte
