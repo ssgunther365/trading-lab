@@ -48,6 +48,13 @@ R = [
     ('EURUSD', '1h', 'MR', dict(ind='r3', th=10, tl=200, mb=24, both=0, sk=5)), ('EURUSD', '1h', 'MR', dict(ind='cum', th=10, tl=200, mb=24, both=0, sk=5)),
     ('US500', '1h', 'MR', dict(ind='cum', th=10, tl=100, mb=24, both=0, sk=5)), ('US100', '1h', 'MR', dict(ind='pb', th=0.1, tl=200, mb=24, both=0, sk=5)),
     ('US500', '4h', 'MR', dict(ind='r3', th=20, tl=100, mb=24, both=0, sk=5)),
+    # Filtru de volatilitate (10.12.2026): aceleasi 8 strategii, dar fara intrari cand piata e prea calma
+    # (vf = ATR pe 24 de lumanari / media ATR pe 120 de lumanari trebuie sa fie cel putin 0,75)
+    ('US100', '1h', 'RSI2', dict(lo=5, hi=80, tl=100, mb=24, both=0, sk=5, vf=0.75)), ('US500', '4h', 'RSI2', dict(lo=5, hi=70, tl=100, mb=24, both=1, sk=3, vf=0.75)),
+    ('EURUSD', '4h', 'RSI2', dict(lo=5, hi=70, tl=200, mb=24, both=1, sk=3, vf=0.75)),
+    ('EURUSD', '1h', 'MR', dict(ind='r3', th=10, tl=200, mb=24, both=0, sk=5, vf=0.75)), ('EURUSD', '1h', 'MR', dict(ind='cum', th=10, tl=200, mb=24, both=0, sk=5, vf=0.75)),
+    ('US500', '1h', 'MR', dict(ind='cum', th=10, tl=100, mb=24, both=0, sk=5, vf=0.75)), ('US100', '1h', 'MR', dict(ind='pb', th=0.1, tl=200, mb=24, both=0, sk=5, vf=0.75)),
+    ('US500', '4h', 'MR', dict(ind='r3', th=20, tl=100, mb=24, both=0, sk=5, vf=0.75)),
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -199,6 +206,14 @@ def regime_ok(st, I, i, d):
     return I.C[i] > s if d == 1 else I.C[i] < s
 
 
+def vol_ok(st, I, i):
+    """Filtru de volatilitate (din 10.12.2026): intra doar daca ATR(24) / media ATR pe 120 de lumanari >= vf."""
+    vf = st['p'].get('vf')
+    if not vf: return True
+    m = I.get('atrm120', lambda: sma_arr([0.0 if nan(x) else x for x in I.atr], 120))[i]
+    return not nan(m) and m > 0 and not nan(I.atr[i]) and I.atr[i] / m >= vf
+
+
 def vote_members(st):
     return [x for x in S if x['m'] == st['m'] and x['tf'] == st['tf'] and x['fam'] != 'VOTE']
 
@@ -235,6 +250,7 @@ def mr_exit(ind, I, k, d):
 def signal(st, I, i):
     sg = raw_signal(st, I, i)
     if sg and not regime_ok(st, I, i, sg['dir']): return None
+    if sg and not vol_ok(st, I, i): return None
     return sg
 
 
