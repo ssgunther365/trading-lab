@@ -3,7 +3,28 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-e) piețe noi pentru familiile care merg (US30, DE40, aur, GBPUSD, USDJPY; J225 nu avem încă istoric) și partea de short.
+a) FX pe 15m (costuri mici) cu familiile X care merg (wr / z / kel), apoi c) short și momentum pe piețele în trend descendent (BTC, petrol, argint) și f) perechi/spread.
+
+## 2026-12-11 (2) · Generator de strategii: ~18.000 de variante, 19 strategii noi pe demo
+
+**Cerut de Bogdan:** minimum 100 de strategii noi testate și mai multă activitate pe demo, inclusiv short.
+
+**Ce s-a construit:** familia X în engine.py (generator): 11 tipuri de intrare (Williams %R, IBS, scăderi la rând, z-score, Keltner, Donchian, momentum, MACD, squeeze Bollinger, ora din zi, ziua din săptămână), filtre comune (medie lungă, ADX, long/short), ieșiri comune (stop, țintă, trailing, durată maximă) și varianta INVERSATĂ (poziția opusă, aceleași momente). Piețe noi în MK: US30, UK100, SILVER, OIL, GBPUSD, USDJPY, BTCC (BTC de la Capital.com). capital_demo.py: toate piețele, USDJPY calculat corect, risc 0,5%/tranzacție (sunt 27 de strategii pe demo).
+
+**Ce s-a testat (cu motorul real + research.simulate + pragurile din gates.json, ~3 ani, 70% / 30%):**
+1. Runda 1: 3.624 de variante — toate cele 11 tipuri pe 12 piețe, pe 1h și 4h. Au trecut 11.
+2. Runda 2: 13.824 de variante — revenire la medie (wr / z / kel) cu grile fine, filtru ADX, stop 3 sau 5 ATR, pe 9 piețe. Au trecut ~160.
+3. Runda 3: 1.663 de strategii care pierdeau clar, INVERSATE (ideea lui Bogdan). Au trecut 16 (momentum pe USDJPY 1h/4h, plus BTC 1h, GBPUSD 4h, petrol 4h, US500 4h).
+
+**Concluzii:**
+- Tot ce e trend/breakout/momentum pe indici și aur pică (mai ales „nu bate hold-ul”: aurul a crescut +107% în primele 70%).
+- Funcționează constant revenirea la medie cu filtru de trend și ADX < 25 pe indici (US100, US500, US30, UK100, DAX) și FX (EURUSD, GBPUSD, USDJPY): 56–80% tranzacții pe plus, PF 1,3–2,7, în ambele perioade.
+- Inversarea: 1% din strategiile care pierd devin bune inversate; restul pierd și inversate (costurile). Excepție clară: USDJPY (10 variante vecine trec) — acolo extremele continuă, nu revin.
+- Risc de noroc: ~18.000 de teste ⇒ unele treceri sunt întâmplătoare. De aceea s-au ales doar reprezentanți din grupuri cu platou (≥3 variante vecine care trec), plus 2–3 grupuri de 2.
+
+**Pus în laborator și pe demo (19):** USDJPY_4h_X_wr-14-15-100-0-12-5, UK100_1h_X_wr-28-10-400-0-24-5-25, US100_1h_X_wr-28-10-100-0-24-5-25, US100_1h_X_wr-28-5-100-1-24-5-25, EURUSD_1h_X_kel-20-2.5-400-1-24-3, EURUSD_1h_X_kel-10-1.5-200-0-24-3, EURUSD_1h_X_z-40-2.5-400-1-24-5, GBPUSD_4h_X_wr-14-5-200-1-12-5-25, US30_4h_X_wr-14-5-400-0-12-5-25, UK100_4h_X_wr-14-10-400-0-12-3-25, GBPUSD_4h_X_kel-10-2.5-0-1-12-3, US500_4h_X_wr-5-5-100-0-12-5, US100_1h_X_z-40-2.5-200-0-24-3, DAX_4h_X_wr-28-20-0-0-12-5-25, UK100_1h_X_z-40-2-200-1-24-3, USDJPY_1h_X_kel-10-2.5-0-1-24-5-1 (inversat), USDJPY_4h_X_z-10-2-0-1-12-5-1 (inversat), BTCC_1h_X_z-10-2.5-0-1-24-5-1 (inversat), GBPUSD_4h_X_don-55-200-1-500-3-1 (inversat).
+
+**Sesiunea zilnică:** rulează acum și în weekend și are voie să pună pe demo strategiile validate (autorizat de Bogdan pe 11.12.2026).
 
 ## 2026-12-11 · d) Ieșiri mai bune
 
