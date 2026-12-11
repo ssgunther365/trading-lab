@@ -3,7 +3,42 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-d) ieșiri mai bune (țintă fixă vs ieșire pe indicator, ieșire parțială, durată maximă), pe cele 8 strategii de pe demo și pe variantele lor cu filtru de volatilitate.
+e) piețe noi pentru familiile care merg (US30, DE40, aur, GBPUSD, USDJPY; J225 nu avem încă istoric) și partea de short.
+
+## 2026-12-11 · d) Ieșiri mai bune
+
+**Ce s-a testat (70 de variante în total):** aceleași intrări ca acum, la cele 8 strategii de pe demo (și la variantele lor cu filtrul de volatilitate `-0.75`), doar ieșirea schimbată; aceeași regulă pentru toate 8. Simulatorul propriu a fost verificat întâi: fără modificări dă exact tranzacțiile motorului real (research.simulate), la 0,001% diferență (rotunjire).
+1. Durată maximă: 6 / 12 / 24 (acum) / 48 / 96 lumânări.
+2. Pragul indicatorului de ieșire mutat mai devreme/mai târziu (-20, -10, +10, +20).
+3. Țintă fixă 0,5 / 1 / 1,5 / 2 / 3 × ATR, în locul ieșirii pe indicator sau împreună cu ea.
+4. „Prima închidere pe plus” (în loc de indicator sau împreună cu el).
+5. Stop mutat la prețul de intrare după +0,5 / 1 / 1,5 ATR; fără stop.
+6. Ieșiri parțiale (jumătate la țintă/indicator, jumătate mai târziu) – 4 variante.
+7. Lățimea stopului: 2 / 3 / 4 / 5 / 7 / 10 × ATR, măsurat în „R” (la risc 1%/tranzacție).
+
+**Rezultat: nicio ieșire nouă nu e mai bună decât cea actuală (ieșirea pe indicator).**
+
+| Toate 8 (procente, cu costuri) | Primele 70% | Ultimele 30% |
+|---|---|---|
+| acum (indicator, max 24 lumânări) | 863 tr., 73% pe plus, PF 1,49, +37,9 R | 314 tr., 72% pe plus, PF 1,87, +19,4 R |
+| țintă 0,5 ATR, fără indicator | 91,6% pe plus, PF 1,15, +2,7 R | 91% pe plus, PF 1,23, +0,2 R |
+| țintă 1 ATR, fără indicator | 83% pe plus, PF 1,26 | 80% pe plus, PF 1,06 |
+| durată max. 12 | PF 1,47, +35,7 R | PF 2,00, +21,1 R |
+| prag ieșire -10 (mai devreme) | PF 1,46, +32,8 R | PF 1,61, +13,0 R |
+| prag ieșire +10 (mai târziu) | PF 1,32, +32,3 R | PF 1,39, +13,0 R |
+| stop la intrare după +0,5 ATR | 60% pe plus, PF 1,45 | 61% pe plus, PF 1,93 |
+| jumătate țintă 1 ATR + jumătate indicator | 74% pe plus, PF 1,50, +31,5 R | PF 1,87, +16,9 R |
+
+**Concluzii:**
+- **Capcana „procent mare de câștig”:** o țintă mică (0,5 ATR) ridică tranzacțiile pe plus la ~91%, dar câștigurile devin mici și pierderile rămân mari: profitul total aproape dispare (PF 1,15–1,23). Ieșirea actuală are 72–77% pe plus și de ~15 ori mai mult profit.
+- Durata maximă: aproape toate tranzacțiile se închid singure înainte de 24 de lumânări; 12 e mai bun doar în ultimele 30% (mai prost în primele 70%), deci nu schimbăm. 6 strică.
+- Mutarea stopului la intrare (breakeven) și ieșirile parțiale nu ajută: taie exact tranzacțiile care ar fi revenit.
+- Fără stop arată puțin mai bine pe hârtie, dar stopul de 3–5 ATR e asigurarea contra unei căderi bruște; rămâne.
+- Lățimea stopului e în fond alegerea levierului: 4 ATR dă mai mult „R” în primele 70%, dar raportul câștig/cădere în ultimele 30% e la fel sau mai prost decât la 5 ATR. Nu schimbăm.
+- Singura variantă marginal mai bună: „țintă 3 ATR sau indicator” (+1,6 R în 3 ani, cădere 9,9 → 8,4 R în primele 70%, identic în ultimele 30%) – prea mică și inconsecventă pe strategii; nu merită.
+- Cu filtrul de volatilitate concluziile sunt aceleași.
+
+**Adăugat în laborator:** nimic. Pe demo nu s-a schimbat nimic.
 
 ## 2026-12-10 (2) · c) Filtre de volatilitate pentru revenirea la medie
 
