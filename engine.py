@@ -15,6 +15,14 @@ MK = {
     'GOLD': dict(cost=0.0004, fin=0.00025, src='yh', sym='GC%3DF', epic='GOLD'),
     'DAX': dict(cost=0.0003, fin=0.00025, src='yh', sym='%5EGDAXI', epic='DE40'),
     'EURUSD': dict(cost=0.0001, fin=0.0001, src='yh', sym='EURUSD%3DX', epic='EURUSD'),
+    # piete noi (11.12.2026), doar cu preturi Capital.com
+    'US30': dict(cost=0.0003, fin=0.00025, src='yh', sym='YM%3DF', epic='US30'),
+    'UK100': dict(cost=0.0003, fin=0.00025, src='yh', sym='%5EFTSE', epic='UK100'),
+    'SILVER': dict(cost=0.0006, fin=0.00025, src='yh', sym='SI%3DF', epic='SILVER'),
+    'OIL': dict(cost=0.0006, fin=0.00025, src='yh', sym='CL%3DF', epic='OIL_CRUDE'),
+    'GBPUSD': dict(cost=0.00015, fin=0.0001, src='yh', sym='GBPUSD%3DX', epic='GBPUSD'),
+    'USDJPY': dict(cost=0.00012, fin=0.0001, src='yh', sym='JPY%3DX', epic='USDJPY'),
+    'BTCC': dict(cost=0.00084, fin=0, src='yh', sym='BTC-USD', epic='BTCUSD'),
 }
 R = [
     ('US100', '15m', 'EMA', dict(a=9, b=21)), ('US100', '15m', 'EMA', dict(a=20, b=50)), ('US100', '5m', 'EMA', dict(a=50, b=200)),
@@ -55,6 +63,28 @@ R = [
     ('EURUSD', '1h', 'MR', dict(ind='r3', th=10, tl=200, mb=24, both=0, sk=5, vf=0.75)), ('EURUSD', '1h', 'MR', dict(ind='cum', th=10, tl=200, mb=24, both=0, sk=5, vf=0.75)),
     ('US500', '1h', 'MR', dict(ind='cum', th=10, tl=100, mb=24, both=0, sk=5, vf=0.75)), ('US100', '1h', 'MR', dict(ind='pb', th=0.1, tl=200, mb=24, both=0, sk=5, vf=0.75)),
     ('US500', '4h', 'MR', dict(ind='r3', th=20, tl=100, mb=24, both=0, sk=5, vf=0.75)),
+    # Familia X (11.12.2026): din ~18.000 de variante testate pe ~3 ani (16.320 noi + 1.663 inversate), cele care trec
+    # toate pragurile si au vecini care trec si ei (platou). Revenire la medie (Williams %R, z-score, Keltner) cu filtru de
+    # trend si ADX, pe indici si FX, plus cateva INVERSATE (momentum) pe USDJPY, GBPUSD si BTC.
+    ('USDJPY', '4h', 'X', dict(k='wr', n=14, th=15, tl=100, both=0, mb=12, sk=5)),
+    ('UK100', '1h', 'X', dict(k='wr', n=28, th=10, tl=400, both=0, mb=24, sk=5, amax=25)),
+    ('US100', '1h', 'X', dict(k='wr', n=28, th=10, tl=100, both=0, mb=24, sk=5, amax=25)),
+    ('US100', '1h', 'X', dict(k='wr', n=28, th=5, tl=100, both=1, mb=24, sk=5, amax=25)),
+    ('EURUSD', '1h', 'X', dict(k='kel', n=20, th=2.5, tl=400, both=1, mb=24, sk=3)),
+    ('EURUSD', '1h', 'X', dict(k='kel', n=10, th=1.5, tl=200, both=0, mb=24, sk=3)),
+    ('EURUSD', '1h', 'X', dict(k='z', n=40, th=2.5, tl=400, both=1, mb=24, sk=5)),
+    ('GBPUSD', '4h', 'X', dict(k='wr', n=14, th=5, tl=200, both=1, mb=12, sk=5, amax=25)),
+    ('US30', '4h', 'X', dict(k='wr', n=14, th=5, tl=400, both=0, mb=12, sk=5, amax=25)),
+    ('UK100', '4h', 'X', dict(k='wr', n=14, th=10, tl=400, both=0, mb=12, sk=3, amax=25)),
+    ('GBPUSD', '4h', 'X', dict(k='kel', n=10, th=2.5, tl=0, both=1, mb=12, sk=3)),
+    ('US500', '4h', 'X', dict(k='wr', n=5, th=5, tl=100, both=0, mb=12, sk=5)),
+    ('US100', '1h', 'X', dict(k='z', n=40, th=2.5, tl=200, both=0, mb=24, sk=3)),
+    ('DAX', '4h', 'X', dict(k='wr', n=28, th=20, tl=0, both=0, mb=12, sk=5, amax=25)),
+    ('UK100', '1h', 'X', dict(k='z', n=40, th=2, tl=200, both=1, mb=24, sk=3)),
+    ('USDJPY', '1h', 'X', dict(k='kel', n=10, th=2.5, tl=0, both=1, mb=24, sk=5, inv=1)),
+    ('USDJPY', '4h', 'X', dict(k='z', n=10, th=2, tl=0, both=1, mb=12, sk=5, inv=1)),
+    ('BTCC', '1h', 'X', dict(k='z', n=10, th=2.5, tl=0, both=1, mb=24, sk=5, inv=1)),
+    ('GBPUSD', '4h', 'X', dict(k='don', n=55, tl=200, both=1, mb=500, sk=3, inv=1)),
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -65,7 +95,28 @@ ALERT_IDS = ['US100_1h_RSI2_5-80-100-24-0', 'US100_4h_RSI2_10-70-200-24-1', 'US5
              'US100_4h_SWEEP_24-2-100', 'US500_4h_SWEEP_24-2-100', 'US100_15m_EMA_9-21']
 DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',          # executate AUTOMAT pe DEMO (din 07.12: toate
             'US500_4h_RSI2_5-70-100-24-1-3', 'US500_1h_MR_cum-10-100-24-0-5', 'US500_4h_MR_r3-20-100-24-0-5',   # strategiile validate pe ~3 ani,
-            'EURUSD_4h_RSI2_5-70-200-24-1-3', 'EURUSD_1h_MR_r3-10-200-24-0-5', 'EURUSD_1h_MR_cum-10-200-24-0-5']  # long si short)
+            'EURUSD_4h_RSI2_5-70-200-24-1-3', 'EURUSD_1h_MR_r3-10-200-24-0-5', 'EURUSD_1h_MR_cum-10-200-24-0-5',  # long si short)
+            # 11.12.2026: cele 19 strategii X validate pe ~3 ani (indici, FX, BTC; long si short)
+            'USDJPY_4h_X_wr-14-15-100-0-12-5',
+            'UK100_1h_X_wr-28-10-400-0-24-5-25',
+            'US100_1h_X_wr-28-10-100-0-24-5-25',
+            'US100_1h_X_wr-28-5-100-1-24-5-25',
+            'EURUSD_1h_X_kel-20-2.5-400-1-24-3',
+            'EURUSD_1h_X_kel-10-1.5-200-0-24-3',
+            'EURUSD_1h_X_z-40-2.5-400-1-24-5',
+            'GBPUSD_4h_X_wr-14-5-200-1-12-5-25',
+            'US30_4h_X_wr-14-5-400-0-12-5-25',
+            'UK100_4h_X_wr-14-10-400-0-12-3-25',
+            'GBPUSD_4h_X_kel-10-2.5-0-1-12-3',
+            'US500_4h_X_wr-5-5-100-0-12-5',
+            'US100_1h_X_z-40-2.5-200-0-24-3',
+            'DAX_4h_X_wr-28-20-0-0-12-5-25',
+            'UK100_1h_X_z-40-2-200-1-24-3',
+            'USDJPY_1h_X_kel-10-2.5-0-1-24-5-1',
+            'USDJPY_4h_X_z-10-2-0-1-12-5-1',
+            'BTCC_1h_X_z-10-2.5-0-1-24-5-1',
+            'GBPUSD_4h_X_don-55-200-1-500-3-1',
+            ]
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
 CAP_RES = {'5m': 'MINUTE_5', '15m': 'MINUTE_15', '1h': 'HOUR', '4h': 'HOUR'}   # 4h = lumanari de 1h grupate pe 4h UTC
@@ -247,6 +298,130 @@ def mr_exit(ind, I, k, d):
     return False
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Familia X (din 11.12.2026): generator de strategii. p['k'] = tipul regulii de intrare; filtre si iesiri comune:
+#   tl = media lunga ca filtru de trend (0 = fara), both = si short, mb = durata maxima (lumanari), sk = stop la sk x ATR,
+#   tk = tinta la tk x ATR, tr = trailing la tr x ATR, amax/amin = filtru ADX (doar sub / peste), d = directie fixa (ore/zile)
+def adx_arr(H, L, C, n=14):
+    o = [math.nan] * len(C); a = 1 / n; tr = pdm = ndm = None; ax = None
+    for i in range(1, len(C)):
+        up, dn = H[i] - H[i - 1], L[i - 1] - L[i]
+        p_ = up if up > dn and up > 0 else 0.0; m_ = dn if dn > up and dn > 0 else 0.0
+        t_ = max(H[i] - L[i], abs(H[i] - C[i - 1]), abs(L[i] - C[i - 1]))
+        if tr is None: tr, pdm, ndm = t_, p_, m_
+        else: tr, pdm, ndm = tr + a * (t_ - tr), pdm + a * (p_ - pdm), ndm + a * (m_ - ndm)
+        if tr <= 0: continue
+        pdi, ndi = 100 * pdm / tr, 100 * ndm / tr
+        dx = 100 * abs(pdi - ndi) / (pdi + ndi) if pdi + ndi else 0.0
+        ax = dx if ax is None else ax + a * (dx - ax)
+        if i >= 2 * n: o[i] = ax
+    return o
+
+
+def x_ind(I, name, n=0):
+    C, H, L = I.C, I.H, I.L
+    if name == 'wr':
+        def f():
+            hh, ll = I.hh(n), I.ll(n)
+            return [math.nan if nan(hh[i]) or hh[i] == ll[i] else -100 * (hh[i] - C[i]) / (hh[i] - ll[i]) for i in range(len(C))]
+        return I.get('wr%d' % n, f)
+    if name == 'ibs': return I.get('ibs', lambda: [0.5 if H[i] == L[i] else (C[i] - L[i]) / (H[i] - L[i]) for i in range(len(C))])
+    if name == 'z':
+        def f():
+            m, sd = I.sma(n), I.sd(n)
+            return [math.nan if nan(m[i]) or nan(sd[i]) or not sd[i] else (C[i] - m[i]) / sd[i] for i in range(len(C))]
+        return I.get('z%d' % n, f)
+    if name == 'adx': return I.get('adx', lambda: adx_arr(H, L, C))
+    if name == 'macd':
+        def f():
+            a, b = ema_arr(C, 12), ema_arr(C, 26); m = [x - y for x, y in zip(a, b)]; sg = ema_arr(m, 9)
+            return [x - y for x, y in zip(m, sg)]
+        return I.get('macdh', f)
+    if name == 'bbw':
+        def f():
+            m, sd = I.sma(20), I.sd(20); w = [math.nan if nan(m[i]) or nan(sd[i]) else 4 * sd[i] / m[i] for i in range(len(C))]
+            o = [math.nan] * len(C)
+            for i in range(120, len(C)):
+                win = [x for x in w[i - 120:i] if not nan(x)]
+                if win and not nan(w[i]): o[i] = sum(x <= w[i] for x in win) / len(win)
+            return o
+        return I.get('bbw', f)
+
+
+def x_signal(st, I, i):
+    p, C, k = st['p'], I.C, st['p']['k']; a = I.atr[i]
+    if nan(a) or i < 2: return None
+    tl = p.get('tl', 0)
+    s = I.sma(tl)[i] if tl else None
+    if tl and nan(s): return None
+    up_ok = (not tl) or C[i] > s; dn_ok = p.get('both') and ((not tl) or C[i] < s)
+    if p.get('amax') or p.get('amin'):
+        ax = x_ind(I, 'adx')[i]
+        if nan(ax) or (p.get('amax') and ax > p['amax']) or (p.get('amin') and ax < p['amin']): return None
+    d = 0
+    if k == 'wr':
+        w = x_ind(I, 'wr', p['n'])[i]
+        if nan(w): return None
+        d = 1 if up_ok and w < -100 + p['th'] else -1 if dn_ok and w > -p['th'] else 0
+    elif k == 'ibs':
+        b = x_ind(I, 'ibs')[i]; th = p['th'] / 100
+        d = 1 if up_ok and b < th else -1 if dn_ok and b > 1 - th else 0
+    elif k == 'dn':
+        n = p['n']; dn_run = all(C[i - j] < C[i - j - 1] for j in range(n)); up_run = all(C[i - j] > C[i - j - 1] for j in range(n))
+        d = 1 if up_ok and dn_run else -1 if dn_ok and up_run else 0
+    elif k == 'z':
+        z = x_ind(I, 'z', p['n'])[i]
+        if nan(z): return None
+        d = 1 if up_ok and z < -p['th'] else -1 if dn_ok and z > p['th'] else 0
+    elif k == 'kel':
+        e = I.ema(p['n'])[i]
+        d = 1 if up_ok and C[i] < e - p['th'] * a else -1 if dn_ok and C[i] > e + p['th'] * a else 0
+    elif k == 'don':
+        hh, ll = I.hh(p['n'])[i - 1], I.ll(p['n'])[i - 1]
+        if nan(hh): return None
+        d = 1 if up_ok and C[i] > hh else -1 if dn_ok and C[i] < ll else 0
+    elif k == 'mom':
+        n = p['n']
+        if i < n: return None
+        r = C[i] / C[i - n] - 1
+        d = 1 if up_ok and r > 0 else -1 if dn_ok and r < 0 else 0
+    elif k == 'macd':
+        h = x_ind(I, 'macd')
+        d = 1 if up_ok and h[i] > 0 >= h[i - 1] else -1 if dn_ok and h[i] < 0 <= h[i - 1] else 0
+    elif k == 'sqz':
+        q = x_ind(I, 'bbw')[i - 1]; m, sd = I.sma(20)[i], I.sd(20)[i]
+        if nan(q) or nan(sd) or q > p['q'] / 100: return None
+        d = 1 if up_ok and C[i] > m + 2 * sd else -1 if dn_ok and C[i] < m - 2 * sd else 0
+    elif k in ('hr', 'dow'):
+        nt = I.T[i] + TFSEC[st['tf']]; g = time.gmtime(nt)
+        if g.tm_hour != p['h'] or (k == 'dow' and g.tm_wday != p['wd']): return None
+        d = p['d'] if (p['d'] == 1 and ((not tl) or C[i] > s)) or (p['d'] == -1 and ((not tl) or C[i] < s)) else 0
+    if not d: return None
+    sg = dict(dir=d, mb=p.get('mb', 24))
+    if p.get('sk'): sg['stop'] = C[i] - d * p['sk'] * a
+    if p.get('tk'): sg['tgt'] = C[i] + d * p['tk'] * a
+    if p.get('tr'):
+        sg['trail'] = p['tr'] * a
+        sg.setdefault('stop', C[i] - d * p['tr'] * a)
+    if p.get('inv'):          # strategia INVERSATA: pozitia opusa, cu aceleasi momente de intrare/iesire (stopul devine tinta si invers)
+        sg = dict(dir=-d, odir=d, mb=sg['mb'], **({'tgt': sg['stop']} if sg.get('stop') is not None else {}), **({'stop': sg['tgt']} if sg.get('tgt') is not None else {}))
+    return sg
+
+
+def x_exit(st, I, k, pos):
+    p, C, d = st['p'], I.C, pos.get('odir', pos['dir']); kind = p['k']
+    if kind == 'wr': w = x_ind(I, 'wr', p['n'])[k]; return (not nan(w)) and (w > -50 if d == 1 else w < -50)
+    if kind == 'ibs': b = x_ind(I, 'ibs')[k]; return b > 0.7 if d == 1 else b < 0.3
+    if kind == 'dn': return C[k] > C[k - 1] if d == 1 else C[k] < C[k - 1]
+    if kind == 'z': z = x_ind(I, 'z', p['n'])[k]; return (not nan(z)) and (z > 0 if d == 1 else z < 0)
+    if kind == 'kel': e = I.ema(p['n'])[k]; return C[k] > e if d == 1 else C[k] < e
+    if kind == 'don':
+        m = max(2, p['n'] // 2); ll, hh = I.ll(m)[k - 1], I.hh(m)[k - 1]
+        return (not nan(ll)) and (C[k] < ll if d == 1 else C[k] > hh)
+    if kind == 'macd': h = x_ind(I, 'macd'); return h[k] < 0 if d == 1 else h[k] > 0
+    return False                                  # mom / sqz / hr / dow: iesire pe timp (mb), stop sau tinta
+
+
 def signal(st, I, i):
     sg = raw_signal(st, I, i)
     if sg and not regime_ok(st, I, i, sg['dir']): return None
@@ -255,6 +430,7 @@ def signal(st, I, i):
 
 
 def raw_signal(st, I, i):
+    if st['fam'] == 'X': return x_signal(st, I, i)
     p, C, a = st['p'], I.C, I.atr[i]
     if nan(a): return None
     f = st['fam']
@@ -310,6 +486,7 @@ def raw_signal(st, I, i):
 
 def exit_signal(st, I, k, pos):
     p, C, f = st['p'], I.C, st['fam']
+    if f == 'X': return x_exit(st, I, k, pos)
     if f == 'RSI2': return I.rsi[k] > p['hi'] if pos['dir'] == 1 else I.rsi[k] < 100 - p['hi']
     if f == 'MR': return mr_exit(p['ind'], I, k, pos['dir'])
     if f == 'BOLL': m = I.sma(p['n'])[k]; return C[k] >= m if pos['dir'] == 1 else C[k] <= m
