@@ -10,23 +10,34 @@ Principiu (din 04.12.2026): contul DEMO urmeaza STAREA laboratorului, nu evenime
 import json, os, time, urllib.request, urllib.error
 
 BASE = 'https://demo-api-capital.backend-capital.com'   # DEMO — nu se schimba niciodata in cont real
-EPICS = {'US100', 'US500', 'EURUSD', 'DE40', 'GOLD'}   # instrumentele pe care are voie sa tranzactioneze
-RISK_PCT = 0.01          # risc maxim 1% din cont pe tranzactie (pana la stop)
+EPICS = {'US100', 'US500', 'US30', 'DE40', 'UK100', 'GOLD', 'SILVER', 'OIL_CRUDE', 'EURUSD', 'GBPUSD', 'USDJPY', 'BTCUSD'}   # instrumentele permise
+
+
+def usd_base(epic): return epic.startswith('USD')          # perechi cotate in alta moneda (USDJPY): notional in USD = marimea
+
+
+def notional_usd(epic, size, level): return abs(size) if usd_base(epic) else abs(size) * level
+RISK_PCT = 0.005         # risc 0,5% din cont pe tranzactie (pana la stop) - din 11.12.2026, cu ~27 de strategii pe demo
 MAX_LEVERAGE = 6.0       # expunere TOTALA maxima (toate pozitiile, toate pietele) = 6x soldul contului
 DAILY_LOSS_LIMIT = 0.03  # -3% in ziua curenta -> fara intrari noi pana maine
 WEEKLY_LOSS_LIMIT = 0.06 # -6% in saptamana curenta -> fara intrari noi pana luni
-MAX_SIZE = {'US100': 5.0, 'US500': 20.0, 'DE40': 5.0, 'GOLD': 20.0, 'EURUSD': 200000.0}   # plafon tehnic absolut pe pozitie
+MAX_SIZE = {'US100': 5.0, 'US500': 20.0, 'US30': 2.0, 'DE40': 5.0, 'UK100': 10.0, 'GOLD': 20.0, 'SILVER': 500.0, 'OIL_CRUDE': 500.0,
+            'EURUSD': 200000.0, 'GBPUSD': 200000.0, 'USDJPY': 200000.0, 'BTCUSD': 1.0}   # plafon tehnic absolut pe pozitie
 MAX_OPENS_PER_DAY = 16   # pentru toate strategiile la un loc
 FRESH_SEC = 600          # deschidem doar pe semnale aparute in ultimele 10 minute
 TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '4h': 14400}
 NAMES = {'US100_15m_EMA_9-21': 'US100 trend 15m', 'US100_5m_BRK_48-3': 'US100 breakout 5m'}
 MRN = {'r3': 'RSI3', 'cum': 'RSI2 cumulat', 'pb': 'Bollinger %b'}
+XN = {'wr': 'Williams %R', 'z': 'z-score', 'kel': 'Keltner', 'don': 'Donchian', 'ibs': 'IBS', 'dn': 'scaderi la rand', 'mom': 'momentum', 'macd': 'MACD', 'sqz': 'squeeze'}
+INVK = {'kel', 'z', 'don'}
 
 
 def name_of(sid):
     if sid in NAMES: return NAMES[sid]
     f = sid.split('_'); m, tf, fam = f[0], f[1], f[2]
     if fam == 'MR': fam = MRN.get(f[3].split('-')[0], 'MR')
+    if fam == 'X':
+        k = f[3].split('-')[0]; fam = XN.get(k, k) + (' inversat' if f[3].endswith('-1') and k in INVK else '')
     return f'{m} {fam} {tf}'
 
 
@@ -128,12 +139,13 @@ def size_for(dm, epic, bal, cur, price, stop, exposure_usd):
         except Exception: fx = 1.08
     m = dm.market(epic)
     dist = abs(price - stop) if stop else price * 0.01
-    by_risk = bal * RISK_PCT * fx / (dist * m['lot'])
-    by_lev = (bal * MAX_LEVERAGE * fx - exposure_usd) / (price * m['lot'])
+    q = (1 / price) if usd_base(epic) else 1.0            # cat valoreaza in USD o unitate din moneda de cotare
+    by_risk = bal * RISK_PCT * fx / (dist * q * m['lot'])
+    by_lev = (bal * MAX_LEVERAGE * fx - exposure_usd) / ((1.0 if usd_base(epic) else price) * m['lot'])
     raw = min(by_risk, by_lev, MAX_SIZE.get(epic, 5.0))
     if raw < m['min_size']: return 0, 0
     sz = int(raw / m['step'] + 1e-9) * m['step']
-    return round(sz, 4), round(sz * dist * m['lot'] / fx / bal * 100, 2)
+    return round(sz, 4), round(sz * dist * q * m['lot'] / fx / bal * 100, 2)
 
 
 def _want(S_):
@@ -216,7 +228,7 @@ def sync(L, strategies, demo_state, now, log, dm=None):
                 log(f'DEMO stop {sid}: {e}')
     # 4) deschideri pe semnale NOI
     hedge = None
-    exposure = sum(abs(float(p['position']['size'])) * float(p['position']['level']) for p in dm.positions()) if any(w[1] for w in want.values()) else 0
+    exposure = sum(notional_usd(p['market']['epic'], float(p['position']['size']), float(p['position']['level'])) for p in dm.positions()) if any(w[1] for w in want.values()) else 0
     for st in strategies:
         sid = st['id']; S_ = L['s'].get(sid, {}); w, fresh = want[sid]
         if not (w and fresh) or deals.get(sid): continue
@@ -246,7 +258,7 @@ def sync(L, strategies, demo_state, now, log, dm=None):
             log(f'DEMO open {sid}: {e}'); msgs.append(f'⚠️ DEMO {nm(sid)}: ordin eșuat ({e}).'); continue
         dt_ = 'LONG' if w == 1 else 'SHORT'
         deals[sid] = dict(r, dir=w, dir_txt=dt_, t=now, stop=rnd(stop) if stop else None, sid=sid, quote=px, epic=epic)
-        exposure += sz * r['level']
+        exposure += notional_usd(epic, sz, r['level'])
         demo_state['opens'][day] = demo_state['opens'].get(day, 0) + 1
         msgs.append(f"{'🟢' if w == 1 else '🟠'} DEMO {nm(sid)}: am DESCHIS {dt_} {epic}, mărime {sz} la ~{fx_(r['level'])}" +
                     (f", stop {fx_(stop)}" if stop else '') + f" · risc {rp}% din cont · cont {demo_state['equity_pct']:+.2f}% de la start.")
