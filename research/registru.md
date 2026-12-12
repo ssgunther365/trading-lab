@@ -3,7 +3,30 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-a) FX pe 15m (costuri mici) cu familiile X care merg (wr / z / kel), apoi c) short și momentum pe piețele în trend descendent (BTC, petrol, argint) și f) perechi/spread.
+f) perechi/spread (US100 vs US500, EURUSD vs GBPUSD), apoi h) portofoliul celor 29 de strategii de pe demo (corelații, câte poziții pe EURUSD deodată, risc/zi) și b) indicii pe 15m doar cu Keltner/z (nu trend).
+
+## 2026-12-12 · a) FX pe 15m + c) short/momentum pe aur, argint, petrol, BTC
+
+**Ce s-a testat (5.936 de variante, aceleași praguri din gates.json, ~3 ani, 70% / 30%):**
+1. FX pe 15m (EURUSD, GBPUSD, USDJPY), revenire la medie wr / z / kel, cu/fără filtru de trend și ADX, stop 3 sau 5 ATR: 2.160 de variante. Au trecut 30 (1,4%) — aproape toate pe EURUSD Keltner.
+2. Aur, argint, petrol, BTC (Capital.com) pe 1h și 4h, long ȘI short (wr / z), plus momentum (kel / z inversate): 2.048 de variante. Au trecut 4, fără platou (petrol 1h z-40: doar 2 vecini; BTC 1h inversat: e deja pe demo).
+3. Grilă fină în jurul celor care au trecut (EURUSD și GBPUSD Keltner, USDJPY z-score) pe 15m: 1.728 de variante. EURUSD: 325 din 720 trec (platou larg); GBPUSD: 0 din 720 (trecerea din runda 1 a fost noroc); USDJPY: 57 din 288 (platou doar cu ADX ≤ 25 și stop 5 ATR).
+
+**Ce a trecut și s-a pus în laborator ȘI pe demo (2):**
+
+| Strategie | Primele 70% | Ultimele 30% | Vecini care trec |
+|---|---|---|---|
+| EURUSD_15m_X_kel-50-2.75-600-0-48-5 (long sub banda Keltner, în trend urcător) | 173 tr., 70% pe plus, PF 1,55, cădere 1,0% | 55 tr., 66% pe plus, PF 1,49, cădere 1,0% | 14 din 14 |
+| USDJPY_15m_X_z-25-3.25-0-0-48-5-20 (long la z-score < -3,25, doar când ADX ≤ 20) | 71 tr., 72% pe plus, PF 1,82, cădere 1,0% | 35 tr., 69% pe plus, PF 1,42, cădere 0,8% | 10 din 12 |
+
+- ~75 + ~35 de tranzacții pe an. Durata medie ~7 ore. Câștigurile pe tranzacție sunt mici (la levier 1:1 ~+0,03%), dar demo-ul dimensionează după stop (0,5% risc), deci contează PF-ul și procentul pe plus.
+- EURUSD 15m se suprapune parțial cu strategiile EURUSD 1h/4h de pe demo: 35% din tranzacții au loc când o altă strategie EURUSD e deja deschisă.
+
+**Ce NU merge:** GBPUSD pe 15m; aur, argint și petrol (nici long, nici short, nici momentum) pe 1h/4h — PF sub 1,3 în primele 70% sau pierdere după costuri. Concluzia de la 11.12 rămâne: revenirea la medie merge pe indici și FX, nu pe mărfuri.
+
+**Risc de noroc:** azi ~5.900 de teste (în total ~24.000 de la 11.12). Am ales doar din grupuri cu platou; GBPUSD a arătat exact capcana (a trecut o variantă izolată, grila fină a picat-o complet).
+
+**Scos de pe demo:** nimic (verificarea automată nu a respins încă nicio strategie la forward: toate au sub 30 de tranzacții).
 
 ## 2026-12-11 (2) · Generator de strategii: ~18.000 de variante, 19 strategii noi pe demo
 
