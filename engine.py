@@ -85,6 +85,9 @@ R = [
     ('USDJPY', '4h', 'X', dict(k='z', n=10, th=2, tl=0, both=1, mb=12, sk=5, inv=1)),
     ('BTCC', '1h', 'X', dict(k='z', n=10, th=2.5, tl=0, both=1, mb=24, sk=5, inv=1)),
     ('GBPUSD', '4h', 'X', dict(k='don', n=55, tl=200, both=1, mb=500, sk=3, inv=1)),
+    # 12.12.2026: FX pe 15m (din ~6.000 de variante testate azi). Platou larg: toate cele 14 variante vecine trec.
+    ('EURUSD', '15m', 'X', dict(k='kel', n=50, th=2.75, tl=600, both=0, mb=48, sk=5)),
+    ('USDJPY', '15m', 'X', dict(k='z', n=25, th=3.25, tl=0, both=0, mb=48, sk=5, amax=20)),
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -116,6 +119,9 @@ DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',   
             'USDJPY_4h_X_z-10-2-0-1-12-5-1',
             'BTCC_1h_X_z-10-2.5-0-1-24-5-1',
             'GBPUSD_4h_X_don-55-200-1-500-3-1',
+            # 12.12.2026: FX pe 15m
+            'EURUSD_15m_X_kel-50-2.75-600-0-48-5',
+            'USDJPY_15m_X_z-25-3.25-0-0-48-5-20',
             ]
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
