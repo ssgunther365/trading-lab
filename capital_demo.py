@@ -28,7 +28,7 @@ FRESH_SEC = 600          # deschidem doar pe semnale aparute in ultimele 10 minu
 TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '4h': 14400}
 NAMES = {'US100_15m_EMA_9-21': 'US100 trend 15m', 'US100_5m_BRK_48-3': 'US100 breakout 5m'}
 MRN = {'r3': 'RSI3', 'cum': 'RSI2 cumulat', 'pb': 'Bollinger %b'}
-XN = {'wr': 'Williams %R', 'z': 'z-score', 'kel': 'Keltner', 'don': 'Donchian', 'ibs': 'IBS', 'dn': 'scaderi la rand', 'mom': 'momentum', 'macd': 'MACD', 'sqz': 'squeeze'}
+XN = {'wr': 'Williams %R', 'z': 'z-score', 'kel': 'Keltner', 'don': 'Donchian', 'ibs': 'IBS', 'dn': 'scaderi la rand', 'mom': 'momentum', 'macd': 'MACD', 'sqz': 'squeeze', 'rel': 'pereche'}
 INVK = {'kel', 'z', 'don'}
 
 
