@@ -3,7 +3,33 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-f) perechi/spread (US100 vs US500, EURUSD vs GBPUSD), apoi h) portofoliul celor 29 de strategii de pe demo (corelații, câte poziții pe EURUSD deodată, risc/zi) și b) indicii pe 15m doar cu Keltner/z (nu trend).
+h) portofoliul celor 31 de strategii de pe demo (corelații, câte poziții pe aceeași piață deodată, risc/zi, creșterea a 1.000 € cu capitalizare), apoi b) indicii pe 15m doar cu Keltner/z (nu trend) și g) sentimentul clienților (state/sentiment.csv, când are câteva săptămâni).
+
+## 2026-12-13 · f) Perechi / spread
+
+**Ce s-a testat (~16.000 de variante, aceleași praguri din gates.json, ~3 ani, 70% / 30%):** familie nouă `k='rel'`: z-score al raportului de preț față de altă piață (log(A / B) pe n lumânări). Când A a rămas mult în urma lui B → long pe A (sau short pe A când a luat-o mult înainte); ieșire când raportul revine la medie. Se tranzacționează un singur „picior” (demo-ul deschide poziții pe o singură piață).
+1. 14 perechi (US100/US500, US100/US30, US500/US30, EURUSD/GBPUSD, aur/argint, DAX/UK100, US500/DAX, în ambele sensuri), pe 1h și 4h, n = 10–200, prag 1–3, cu/fără filtru de trend, cu/fără ADX ≤ 25: 11.760 de variante. Au trecut 51 (0,4%).
+2. Aceleași perechi pe 15m: 2.240 de variante. Au trecut 8.
+3. Grile fine în jurul grupurilor promițătoare (GBPUSD vs EURUSD 1h și 15m, DAX vs UK100 4h, US30 vs US500 1h, EURUSD vs GBPUSD 15m): 2.250 de variante.
+
+**Ce a trecut cu platou și s-a pus în laborator ȘI pe demo (2):**
+
+| Strategie | Primele 70% | Ultimele 30% | Vecini care trec |
+|---|---|---|---|
+| GBPUSD_1h_X_rel-EURUSD-75-1.5-0-0-24-5-25 (long GBPUSD când lira a rămas în urma euro, ADX ≤ 25) | 110 tr., 58% pe plus, PF 1,67, cădere 2,0% | 44 tr., 59% pe plus, PF 1,28, cădere 1,7% | 18 din 26 (116 din 648 în grila fină) |
+| DAX_4h_X_rel-UK100-75-1.5-0-0-12-5-25 (long DAX când a rămas în urma UK100, ADX ≤ 25) | 48 tr., 71% pe plus, PF 1,95, cădere 4,3% | 28 tr., 64% pe plus, PF 1,86, cădere 5,8% | 9 din 26 |
+
+- Control: același prag pe prețul simplu (z-score fără pereche) PICĂ pe ambele piețe (GBPUSD: PF 0,40 în ultimele 30%; DAX: PF 1,07 în primele 70%) — deci perechea aduce informație reală.
+- GBPUSD e la limită în ultimele 30% (+1,5% net, fără cea mai bună tranzacție doar +0,46%): de urmărit la forward. DAX se suprapune mult cu DAX_4h_X_wr de pe demo (46 din 76 de tranzacții în același timp), deci diversificare mică.
+- Verificat: motorul real (engine.step) pe fereastra live de 1.000 de lumânări dă exact tranzacțiile din backtest.
+
+**Ce NU merge:** perechile de indici americani (US100/US500/US30) — câteva treceri izolate, fără platou (US30 vs US500: maxim 2 vecini); aur/argint: nimic. Pe 15m, EURUSD/GBPUSD au grupuri care trec (~6–10% din grila fină), dar doar ~50–55% tranzacții pe plus în primele 70% și puține tranzacții — nu le-am pus; de reluat dacă vrem mai multă activitate pe FX.
+
+**Cod:** engine.py are acum `k='rel'` cu parametrul `ref` (piața de referință), funcțiile `attach_ref` și `x_ref`; run_lab ia prețul de referință din feed-ul deja descărcat (sau îl descarcă). research.py atașează istoricul pieței de referință la backtest. capital_demo.py: nume „pereche”.
+
+**Risc de noroc:** azi ~16.000 de teste (în total ~40.000 de la 11.12). Rata de trecere la perechi (0,4%) e mică; am păstrat doar cele 2 grupuri cu platou clar.
+
+**Scos de pe demo:** nimic (nicio strategie nu are încă 30 de tranzacții la forward).
 
 ## 2026-12-12 · a) FX pe 15m + c) short/momentum pe aur, argint, petrol, BTC
 
