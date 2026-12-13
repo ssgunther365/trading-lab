@@ -88,6 +88,10 @@ R = [
     # 12.12.2026: FX pe 15m (din ~6.000 de variante testate azi). Platou larg: toate cele 14 variante vecine trec.
     ('EURUSD', '15m', 'X', dict(k='kel', n=50, th=2.75, tl=600, both=0, mb=48, sk=5)),
     ('USDJPY', '15m', 'X', dict(k='z', n=25, th=3.25, tl=0, both=0, mb=48, sk=5, amax=20)),
+    # 13.12.2026: perechi (k='rel' = z-score al raportului fata de alta piata, ref). Din ~16.000 de variante testate azi.
+    # Long pe piata ramasa in urma fata de pereche, in piata fara trend (ADX <= 25); iesire cand raportul revine la medie.
+    ('GBPUSD', '1h', 'X', dict(k='rel', ref='EURUSD', n=75, th=1.5, tl=0, both=0, mb=24, sk=5, amax=25)),
+    ('DAX', '4h', 'X', dict(k='rel', ref='UK100', n=75, th=1.5, tl=0, both=0, mb=12, sk=5, amax=25)),
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -122,6 +126,9 @@ DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',   
             # 12.12.2026: FX pe 15m
             'EURUSD_15m_X_kel-50-2.75-600-0-48-5',
             'USDJPY_15m_X_z-25-3.25-0-0-48-5-20',
+            # 13.12.2026: perechi (raport fata de alta piata)
+            'GBPUSD_1h_X_rel-EURUSD-75-1.5-0-0-24-5-25',
+            'DAX_4h_X_rel-UK100-75-1.5-0-0-12-5-25',
             ]
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
@@ -354,6 +361,29 @@ def x_ind(I, name, n=0):
         return I.get('bbw', f)
 
 
+def attach_ref(I, ref, T, C):
+    """Perechi (din 13.12.2026): pretul pietei de referinta aliniat la lumanarile lui I (ultima inchidere cunoscuta)."""
+    out, j, last = [], 0, math.nan
+    for t in I.T:
+        while j < len(T) and T[j] <= t: last = C[j]; j += 1
+        out.append(last)
+    first = next((x for x in out if not nan(x)), math.nan)
+    out = [first if nan(x) else x for x in out]
+    if not hasattr(I, 'refs'): I.refs = {}
+    I.refs[ref] = out
+
+
+def x_ref(I, ref, n):
+    """z-score al log(pret / pret referinta) pe n lumanari."""
+    def f():
+        R = getattr(I, 'refs', {}).get(ref)
+        if not R or nan(R[0]): return [math.nan] * len(I.C)
+        lr = [math.log(c / r) for c, r in zip(I.C, R)]
+        m, sd = sma_arr(lr, n), std_arr(lr, n)
+        return [math.nan if nan(m[i]) or nan(sd[i]) or not sd[i] else (lr[i] - m[i]) / sd[i] for i in range(len(lr))]
+    return I.get('rz_%s_%d' % (ref, n), f)
+
+
 def x_signal(st, I, i):
     p, C, k = st['p'], I.C, st['p']['k']; a = I.atr[i]
     if nan(a) or i < 2: return None
@@ -377,6 +407,10 @@ def x_signal(st, I, i):
         d = 1 if up_ok and dn_run else -1 if dn_ok and up_run else 0
     elif k == 'z':
         z = x_ind(I, 'z', p['n'])[i]
+        if nan(z): return None
+        d = 1 if up_ok and z < -p['th'] else -1 if dn_ok and z > p['th'] else 0
+    elif k == 'rel':
+        z = x_ref(I, p['ref'], p['n'])[i]
         if nan(z): return None
         d = 1 if up_ok and z < -p['th'] else -1 if dn_ok and z > p['th'] else 0
     elif k == 'kel':
@@ -421,6 +455,7 @@ def x_exit(st, I, k, pos):
     if kind == 'dn': return C[k] > C[k - 1] if d == 1 else C[k] < C[k - 1]
     if kind == 'z': z = x_ind(I, 'z', p['n'])[k]; return (not nan(z)) and (z > 0 if d == 1 else z < 0)
     if kind == 'kel': e = I.ema(p['n'])[k]; return C[k] > e if d == 1 else C[k] < e
+    if kind == 'rel': z = x_ref(I, p['ref'], p['n'])[k]; return (not nan(z)) and (z > 0 if d == 1 else z < 0)
     if kind == 'don':
         m = max(2, p['n'] // 2); ll, hh = I.ll(m)[k - 1], I.hh(m)[k - 1]
         return (not nan(ll)) and (C[k] < ll if d == 1 else C[k] > hh)
@@ -589,6 +624,14 @@ def run_lab(cap=None):
                 feeds[key] = Ind(B)
             I = feeds[key]
             if I is None: continue
+            ref = st['p'].get('ref')                     # perechi: pretul pietei de referinta
+            if ref and ref not in getattr(I, 'refs', {}):
+                try:
+                    RI = feeds.get(ref + '_' + st['tf'])
+                    if RI is not None: attach_ref(I, ref, RI.T, RI.C)
+                    else: RB = fetch(ref, st['tf'], cap); attach_ref(I, ref, [b['t'] for b in RB], [b['c'] for b in RB])
+                except Exception as e:
+                    errs.append(f'{key} ref {ref}: {e}'); continue
             if st['id'] not in L['s']:
                 L['s'][st['id']] = dict(lastTs=I.T[-1], pos=None, pend=None, r=dict(n=0, w=0, net=0, gross=0, eq=0, peak=0, dd=0, day={}))
             S_ = L['s'][st['id']]; S_['id'] = st['id']
