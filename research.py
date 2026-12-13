@@ -159,6 +159,9 @@ def backtest_all():
                 if len(B) < 500: raise RuntimeError(f'istoric scurt ({len(B)} lumânări)')
                 feeds[key] = (B, Ind(B))
             B, I = feeds[key]
+            ref = st['p'].get('ref')                     # perechi (din 13.12.2026): pretul pietei de referinta
+            if ref and ref not in getattr(I, 'refs', {}):
+                Br = history(ref, st['tf']); engine.attach_ref(I, ref, [b['t'] for b in Br], [b['c'] for b in Br])
             cut = B[int(len(B) * GATES['is_share'])]['t']
             tr = simulate(st, I)
             ins = [t for t in tr if ts(t['et']) < cut]; oos = [t for t in tr if ts(t['et']) >= cut]
