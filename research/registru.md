@@ -3,7 +3,38 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) portofoliul celor 31 de strategii de pe demo (corelații, câte poziții pe aceeași piață deodată, risc/zi, creșterea a 1.000 € cu capitalizare), apoi b) indicii pe 15m doar cu Keltner/z (nu trend) și g) sentimentul clienților (state/sentiment.csv, când are câteva săptămâni).
+g) sentimentul clienților (state/sentiment.csv are abia ~7 zile; de reluat după ~3–4 săptămâni), e) filtrul de volatilitate `-0.75` pe strategiile X de pe demo, apoi c) short/momentum pe BTC (Capital) pe 4h.
+
+## 2026-12-14 · h) Portofoliul celor 31 de strategii de pe demo + b) indici pe 15m + IBS / scăderi la rând
+
+**Sănătate:** bucla rulează (ultima „stare” la 15:31 UTC). Dimineață (07:01 UTC) Capital.com a dat erori 502 la prețuri și poziții, o singură rulare; s-a refăcut singură. Fără alte erori.
+
+**Forward (laborator):** din 07.12, cele 31 de strategii au doar 1 tranzacție închisă (EURUSD_4h_RSI2, +0,15%); strategiile X sunt pornite abia de vineri 11.12. Nu e neobișnuit: în istoric, cele 8 strategii vechi au avut 8 săptămâni din 161 cu ≤1 tranzacție (inclusiv 2 din ultimele 3 săptămâni din istoric). Pe demo: 3 poziții deschise azi (GBPUSD și 2×USDJPY, toate din strategiile inversate).
+
+**1. Portofoliul celor 31 (backtest ~3 ani, 1.000 €, risc 0,5%/tranzacție, expunere max. 6x, limitele -3%/zi și -6%/săpt., cu capitalizare):**
+
+| Test | Pe an | Cădere max. | Pe plus | Tranzacții |
+|---|---|---|---|---|
+| toate 31 | +73% | 7,5% | 65% | ~3.670 (~23/săpt.) |
+| doar ultimele 30% (din 19.12.2025) | +68% | 5,8% | 63% | 1.105 |
+| costuri duble | +44% | 10,8% | 63% | |
+| fără cele 4 inversate | +47% | 6,4% | 70% | |
+| fără BTC inversat | +59% | 6,3% | 67% | |
+| doar cele 8 vechi | +10% | 4,9% | 72,5% | |
+
+- Limita de expunere 6x aproape nu încurcă: 97% din semnale se execută (expunerea la intrare: mediană 2,4x, 90% din timp sub 5x). Maxim 15 poziții deodată.
+- Corelații mici (medie 0,03 pe P&L zilnic). Cele mai legate: cele 2 US100_1h_X_wr (0,57), US500_4h_MR_r3 cu US500_4h_X_wr (0,55), EURUSD_1h_MR_r3 cu EURUSD_1h_X_kel-10 (0,51).
+- Aglomerare pe aceeași piață: pe EURUSD până la 7 poziții deodată (57% din intrări când altă strategie e deja deschisă acolo), US100 până la 5. 192 din ~3.800 de intrări (5%) ar veni când altă strategie are poziție OPUSĂ pe aceeași piață (demo-ul le sare dacă contul nu e în modul hedging).
+- Strategiile inversate (USDJPY ×2, BTC, GBPUSD Donchian) NU au stop de protecție (stopul devine țintă); pe demo sunt dimensionate ca și cum stopul ar fi la 1%. GBPUSD Donchian inversată poate ține o poziție până la 500 de lumânări de 4h (~3 luni).
+- **Atenție, cifrele sunt mult prea optimiste:** cele 31 au fost alese din ~40.000 de teste, uitându-ne la toată perioada. Pe 08.12, pentru cele 8 vechi, estimarea prudentă era 5–15% pe an la risc 1%. Pentru toate 31: probabil 15–30% pe an la risc 0,5%, cu căderi de 10–15%; forward-ul o va arăta.
+
+**2. Indici pe 15m, revenire la medie (Keltner / z-score / Williams %R), US100, US500, US30, DAX, UK100:** 960 de variante. Au trecut 2 (0,2%), izolate. Mediana PF: 0,66–0,92 (pierd după costuri). Grilă fină pe z-score cu fereastră lungă (n 80–200) pe US100/US500: 360 de variante, au trecut 8, dar în primele 70% PF-ul e la limită (1,0–1,35) și se strică la vecini (n 80 trece, n 100/125 nu). Ultimele 30% (2025–2026, agitate) arată bine pentru orice revenire la medie. **Nu s-a pus nimic.**
+
+**3. IBS și „scăderi la rând” pe 8 piețe (indici + FX), 1h și 4h:** 1.536 de variante. Au trecut 5 (0,3%), toate EURUSD 4h „scăderi la rând”, împrăștiate, fără platou. **Nu s-a pus nimic.**
+
+**Risc de noroc:** azi 2.856 de variante (în total ~43.000 de la 11.12). Rata de trecere de 0,2–0,3% e cât te-ai aștepta din întâmplare.
+
+**Adăugat / scos de pe demo:** nimic. Nicio strategie nu are încă 30 de tranzacții la forward. Cele 2 US500 MR (respinse la backtest: „nu bate hold-ul”) sunt tot pe demo, în așteptarea deciziei lui Bogdan.
 
 ## 2026-12-13 · f) Perechi / spread
 
