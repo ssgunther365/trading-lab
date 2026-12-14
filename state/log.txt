@@ -2880,3 +2880,7 @@
 2026-12-14T07:36:47Z ok 0 evenimente, 0 alerte
 2026-12-14T07:41:48Z ok 0 evenimente, 0 alerte
 2026-12-14T07:46:52Z ok 0 evenimente, 0 alerte
+2026-12-14T07:51:49Z ok 0 evenimente, 0 alerte
+2026-12-14T07:56:49Z ok 0 evenimente, 0 alerte
+2026-12-14T08:01:51Z 1 semnale vechi neanuntate (rulare intarziata)
+2026-12-14T08:01:56Z ok 1 evenimente, 0 alerte
