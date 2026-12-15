@@ -92,6 +92,9 @@ R = [
     # Long pe piata ramasa in urma fata de pereche, in piata fara trend (ADX <= 25); iesire cand raportul revine la medie.
     ('GBPUSD', '1h', 'X', dict(k='rel', ref='EURUSD', n=75, th=1.5, tl=0, both=0, mb=24, sk=5, amax=25)),
     ('DAX', '4h', 'X', dict(k='rel', ref='UK100', n=75, th=1.5, tl=0, both=0, mb=12, sk=5, amax=25)),
+    # 15.12.2026: momentum MACD pe USDJPY 4h, long SI short, doar cand ADX >= 25 (piata in trend), stop 3 ATR + trailing 2 ATR.
+    # Din ~5.100 de variante testate azi; platou: ADX 25-28, stop 2-3, trailing 0-3 trec aproape toate. Doar pe USDJPY merge.
+    ('USDJPY', '4h', 'X', dict(k='macd', tl=0, both=1, mb=48, sk=3, tr=2, amin=25)),
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -129,6 +132,8 @@ DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',   
             # 13.12.2026: perechi (raport fata de alta piata)
             'GBPUSD_1h_X_rel-EURUSD-75-1.5-0-0-24-5-25',
             'DAX_4h_X_rel-UK100-75-1.5-0-0-12-5-25',
+            # 15.12.2026: momentum MACD + ADX pe USDJPY 4h (long si short)
+            'USDJPY_4h_X_macd-0-1-48-3-2-25',
             ]
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
