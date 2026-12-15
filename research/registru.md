@@ -3,7 +3,36 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-g) sentimentul clienților (state/sentiment.csv are abia ~7 zile; de reluat după ~3–4 săptămâni), e) filtrul de volatilitate `-0.75` pe strategiile X de pe demo, apoi c) short/momentum pe BTC (Capital) pe 4h.
+g) sentimentul clienților (state/sentiment.csv are abia ~8 zile; de reluat după ~3–4 săptămâni), apoi d) ieșiri pentru strategiile X (țintă/durată), apoi b) 4h vs 1h pentru grupurile câștigătoare pe US30/DAX/UK100.
+
+## 2026-12-15 · e) Filtrul de volatilitate pe strategiile X + c) momentum / short pe BTC, petrol, aur, argint, USDJPY
+
+**Sănătate:** bucla rulează (ultima „stare” la 15:31 UTC). O singură eroare azi: la 13:52 UTC prețul US100 1h n-a venit la timp (timeout), s-a refăcut la rularea următoare.
+
+**Demo:** cont −2,3% de la start (968,70 € la începutul zilei). Tranzacții închise noi din 14.12: USDJPY_1h_X_kel inversat −0,12%, BTCC_1h_X_z inversat +0,81% (short). Deschise: GBPUSD_4h_X_don inversat (long) și USDJPY_4h_X_z inversat (long). Toate strategiile au sub 30 de tranzacții la forward.
+
+**1. Filtrul de volatilitate `vf` (0,6 / 0,7 / 0,75 / 0,8 / 0,9 / 1,0) pe cele 23 de strategii X de pe demo:** 138 de variante.
+- Nu ajută în general: scade numărul de tranzacții și, de cele mai multe ori, și profitul total. La 7 strategii pragul 0,75 le face să pice (UK100 1h wr, US100 1h wr-10, EURUSD 1h kel-10, US30 4h, UK100 4h, DAX 4h wr, USDJPY 4h wr).
+- Singurul câștig vizibil: EURUSD_15m_X_kel cu 0,7–0,75 (PF 1,55 → 1,71 în primele 70%, 1,49 → 1,70 în ultimele 30%), dar profitul total e același, cu ~25% mai puține tranzacții. Nu merită.
+- **Decizie:** nu se schimbă nimic la strategiile X.
+
+**2. Momentum / urmărire de trend, long ȘI short (Donchian, momentum, MACD, squeeze), cu trailing 0/2/3/5 ATR, filtru ADX ≥ 0/20/25, cu/fără medie lungă:** BTC (Capital), petrol, aur, argint, USDJPY, pe 1h și 4h: 4.320 de variante. Au trecut 10 (0,2%), toate pe USDJPY 4h MACD. BTC, petrol, aur, argint: 0 (mediana PF 0,7–1,15 în primele 70%).
+- Grilă fină pe USDJPY 4h MACD (ADX 20–30, stop 2–5 ATR, trailing 0–5, medie 0/100/200): 420 de variante, au trecut 35. Platou clar: ADX ≥ 25–28, fără medie lungă, stop 2–3 ATR (cu trailing 0–3 trec aproape toate). Cu cât pragul ADX e mai mare, cu atât mai bine (la 30 pică doar pentru prea puține tranzacții) — logic, nu întâmplător.
+- Control pe alte 11 piețe (aceeași regulă, 264 de variante): 0 trec. E un efect doar al USDJPY (la fel ca la 11.12: pe USDJPY extremele continuă).
+
+**Pus în laborator ȘI pe demo (1):**
+
+| Strategie | Primele 70% | Ultimele 30% |
+|---|---|---|
+| USDJPY_4h_X_macd-0-1-48-3-2-25 (MACD trece de zero, doar când ADX ≥ 25; long și short; stop 3 ATR + trailing 2 ATR) | 86 tr., 43% pe plus, PF 1,62, +14,2%, cădere 7,8% | 26 tr., 38% pe plus, PF 2,32, +5,7%, cădere 1,9% |
+
+- Long: 60 tr., +11,9%; short: 52 tr., +8,0% (ambele părți câștigă). ~37 de tranzacții pe an, durată medie ~2 zile. Puține tranzacții pe plus (~40%), dar câștigurile sunt de 2–3 ori mai mari decât pierderile.
+- Atenție: se suprapune cu USDJPY_4h_X_z inversat (67 din 112 tranzacții în același timp) — aceeași idee (momentum pe USDJPY), deci diversificare mică; pe demo pot fi 3–4 poziții USDJPY deodată.
+- Verificat: pe ultimele ~700 de lumânări (cât vede bucla live), motorul dă aceleași tranzacții ca backtestul (14 din 16; primele 2 diferă doar din cauza încălzirii indicatorilor).
+
+**Risc de noroc:** azi 5.142 de variante (în total ~48.000 de la 11.12). Rata de trecere în runda largă (0,2%) e cât te-ai aștepta din întâmplare; am ales doar grupul cu platou și cu explicație logică.
+
+**Scos de pe demo:** nimic (nicio strategie nu are încă 30 de tranzacții la forward). Cele 2 US500 MR respinse la backtest rămân pe demo, în așteptarea deciziei lui Bogdan.
 
 ## 2026-12-14 · h) Portofoliul celor 31 de strategii de pe demo + b) indici pe 15m + IBS / scăderi la rând
 
