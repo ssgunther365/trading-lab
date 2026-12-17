@@ -3,7 +3,37 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-g) sentimentul clienților (state/sentiment.csv are abia ~8 zile; de reluat după ~3–4 săptămâni), apoi d) ieșiri pentru strategiile X (țintă/durată), apoi b) 4h vs 1h pentru grupurile câștigătoare pe US30/DAX/UK100.
+g) sentimentul clienților (state/sentiment.csv are abia ~10 zile; de reluat după ~3–4 săptămâni, pe la 01.01.2027), apoi a) FX pe 15m cu alte familii (wr/z pe GBPUSD și USDJPY, cu ADX), apoi h) bilanțul forward când strategiile au ~2 săptămâni pe demo.
+
+## 2026-12-17 · d) Ieșiri pentru strategiile X + b) aceleași rețete pe alte piețe și pe 1h/4h
+
+**Sănătate:** bucla rulează (ultima „stare” la 08:46 UTC), fără erori noi din 14.12. Sesiunea a pornit cu întârziere (programată 16.12, rulată 17.12 dimineața).
+
+**Demo:** cont −2,0% de la start (979,99 € la începutul zilei; era 968,70 € pe 15.12). Tranzacții închise noi: EURUSD_1h_X_kel short +0,29%, EURUSD_4h_RSI2 short +0,27%, USDJPY_15m_X_z +0,06%, USDJPY_4h_X_z inversat −0,10%, USDJPY_4h_X_macd short −0,22%. Deschise: GBPUSD_4h_X_don inversat (long), USDJPY_4h_X_z inversat (long), USDJPY_4h_X_macd (short). Laboratorul și demo-ul dau aceleași tranzacții (8 din 8 la forward). Strategiile pe indici (toate long, revenire la medie) n-au avut încă nicio intrare din 07.12. Toate au sub 30 de tranzacții la forward.
+
+**1. Ieșiri pentru cele 20 de strategii X de pe demo (fără cele inversate):** 332 de variante — durată maximă ×0,5 / ×2 / ×4, țintă fixă 1 / 1,5 / 2 / 3 × ATR, trailing 2 / 3 / 4 ATR, stop 2 / 3 / 4 / 7 ATR, combinații țintă + durată.
+
+| Ieșire (aceeași pentru toate 20) | Profit total primele 70% | Profit total ultimele 30% | Pe plus | Mai bună în ambele perioade |
+|---|---|---|---|---|
+| actuală (pe indicator) | +153,8% | +74,3% | 68% | – |
+| țintă 1 ATR | −72 | −48 | **82%** | 0 din 20 |
+| țintă 2 ATR | −23 | −28 | 72% | 0 din 20 |
+| durată ×2 | −7 | +4 | 69% | 4 din 20 |
+| trailing 3 ATR | −28 | −16 | 62% | 2 din 20 |
+| stop 2 ATR | −35 | −25 | 57% | 0 din 20 |
+
+- **Concluzie:** ieșirea actuală rămâne cea mai bună (la fel ca la 11.12 pentru cele 8 vechi). O țintă fixă mică urcă procentul de tranzacții pe plus (până la 82%), dar taie câștigurile mari și profitul scade cu ~45–65%. Nu se schimbă nimic.
+
+**2. Aceleași 16 rețete X (1h/4h) aplicate pe 12 piețe și pe ambele intervale:** 384 de variante. Trec 20: cele 16 originale + doar 4 noi (~1%). Pentru cele 4: verificarea vecinilor (304 variante).
+- US100_1h_X_wr-28-10-400 (PF 1,81 / 3,08): trece cu vecini, dar e aproape aceeași strategie ca US100_1h_X_wr-28-10-100 de pe demo. Nepusă.
+- UK100_1h_X_wr-14-5-400 (PF 1,37 / 1,82, 68–77% pe plus): platou parțial (pragul și ADX-ul vecine pică); 62% din tranzacții se suprapun cu UK100_1h_X_wr-28-10-400 de pe demo. Varianta long+short: doar 8 din 144 de vecini trec. Nepusă.
+- USDJPY_4h_X_wr-14-10-400 (PF 1,43 / 1,60): doar 38 + 16 tranzacții, 59% suprapunere cu USDJPY_4h_X_wr-14-15-100. Nepusă.
+- GBPUSD_4h_X_wr-28-20 fără filtru de trend: vecinii pică (2 din 20). Nepusă.
+- **Concluzie importantă:** rețetele câștigătoare NU se transferă pe alte piețe (99% pică). Fiecare merge pe piața pe care a fost găsită — e un semn de prudență (parte din rezultate pot fi potrivire pe trecut); forward-ul va decide.
+
+**Risc de noroc:** azi 1.020 de variante (în total ~49.000 de la 11.12).
+
+**Adăugat / scos de pe demo:** nimic. Cele 2 US500 MR respinse la backtest rămân pe demo, în așteptarea deciziei lui Bogdan.
 
 ## 2026-12-15 · e) Filtrul de volatilitate pe strategiile X + c) momentum / short pe BTC, petrol, aur, argint, USDJPY
 
