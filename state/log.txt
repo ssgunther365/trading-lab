@@ -3778,3 +3778,5 @@
 2026-12-17T10:46:49Z ok 0 evenimente, 0 alerte
 2026-12-17T10:51:50Z ok 0 evenimente, 0 alerte
 2026-12-17T10:56:50Z ok 0 evenimente, 0 alerte
+2026-12-17T11:02:18Z EROARE date: US100_5m: The read operation timed out
+2026-12-17T11:02:18Z ok 0 evenimente, 0 alerte, erori: 1
