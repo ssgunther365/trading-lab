@@ -5,6 +5,12 @@ Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 ## Următorul subiect
 e) filtrul de oră pe strategiile FX de pe 1h și pe indici (azi a mers doar pe FX 15m), apoi h) bilanțul forward când strategiile au ~2 săptămâni pe demo (~25.12) și g) sentimentul clienților (state/sentiment.csv, de reluat pe la 01.01.2027). De urmărit: spread-ul real la EURUSD între 21 și 23 UTC.
 
+## 2026-12-18 (2) · Notificări și rulare fără Mac
+
+- La cererea lui Bogdan: notificări pe telefon (comentariu pe issue #1 cu @mențiune) DOAR pentru tranzacțiile demo închise pe plus. Raportul zilnic, deschiderile/închiderile, avertismentele și anunțurile de candidați merg doar în state/log.txt.
+- Închiderile făcute de Capital.com (stop/țintă) primesc acum un preț de ieșire aproximativ (mijlocul bid/ask la următoarea rulare), ca să poată fi recunoscute câștigurile.
+- Sesiunea zilnică de cercetare trece pe o sarcină care rulează doar în cloud și salvează direct cu git (fără Mac, fără browser).
+
 ## 2026-12-18 · a) FX pe 15m + e) ora din zi, plus o reparație la stopul pe USDJPY
 
 **Sănătate:** bucla rulează, fără erori noi de date (un singur timeout pe 17.12, refăcut singur).
