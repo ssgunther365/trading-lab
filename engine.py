@@ -99,6 +99,10 @@ R = [
     # EURUSD seara (19-23 UTC): long sub banda Keltner. USDJPY dimineata (7-13 UTC): long la z-score < -2, doar cand ADX <= 25.
     ('EURUSD', '15m', 'X', dict(k='kel', n=35, th=2.4, tl=0, both=0, mb=48, sk=5, h1=19, h2=23)),
     ('USDJPY', '15m', 'X', dict(k='z', n=60, th=2, tl=0, both=0, mb=48, sk=5, amax=25, h1=7, h2=13)),
+    # 18.12.2026 (3): filtru de ora pe 1h (din ~13.700 de variante testate), semnale intre 9 si 15 UTC, long si short.
+    # UK100: si pe demo. US100: doar in laborator (74% din tranzactii se suprapun cu ce e pe demo, iar aceeasi regula pica pe US500).
+    ('UK100', '1h', 'X', dict(k='z', n=20, th=2, tl=200, both=1, mb=24, sk=5, amax=25, h1=9, h2=15)),
+    ('US100', '1h', 'X', dict(k='wr', n=28, th=10, tl=200, both=1, mb=24, sk=5, h1=9, h2=15)),
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -141,6 +145,8 @@ DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',   
             # 18.12.2026: FX pe 15m cu filtru de ora
             'EURUSD_15m_X_kel-35-2.4-0-0-48-5-19-23',
             'USDJPY_15m_X_z-60-2-0-0-48-5-25-7-13',
+            # 18.12.2026 (3): UK100 pe 1h cu filtru de ora
+            'UK100_1h_X_z-20-2-200-1-24-5-25-9-15',
             ]
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)

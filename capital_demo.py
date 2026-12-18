@@ -27,7 +27,8 @@ MAX_OPENS_PER_DAY = 16   # pentru toate strategiile la un loc
 FRESH_SEC = 600          # deschidem doar pe semnale aparute in ultimele 10 minute
 TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '4h': 14400}
 NAMES = {'US100_15m_EMA_9-21': 'US100 trend 15m', 'US100_5m_BRK_48-3': 'US100 breakout 5m',
-         'EURUSD_15m_X_kel-35-2.4-0-0-48-5-19-23': 'EURUSD Keltner 15m seara', 'USDJPY_15m_X_z-60-2-0-0-48-5-25-7-13': 'USDJPY z-score 15m dimineata'}
+         'EURUSD_15m_X_kel-35-2.4-0-0-48-5-19-23': 'EURUSD Keltner 15m seara', 'USDJPY_15m_X_z-60-2-0-0-48-5-25-7-13': 'USDJPY z-score 15m dimineata',
+         'UK100_1h_X_z-20-2-200-1-24-5-25-9-15': 'UK100 z-score 1h la pranz'}
 MRN = {'r3': 'RSI3', 'cum': 'RSI2 cumulat', 'pb': 'Bollinger %b'}
 XN = {'wr': 'Williams %R', 'z': 'z-score', 'kel': 'Keltner', 'don': 'Donchian', 'ibs': 'IBS', 'dn': 'scaderi la rand', 'mom': 'momentum', 'macd': 'MACD', 'sqz': 'squeeze', 'rel': 'pereche'}
 INVK = {'kel', 'z', 'don'}

@@ -3,7 +3,39 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-e) filtrul de oră pe strategiile FX de pe 1h și pe indici (azi a mers doar pe FX 15m), apoi h) bilanțul forward când strategiile au ~2 săptămâni pe demo (~25.12) și g) sentimentul clienților (state/sentiment.csv, de reluat pe la 01.01.2027). De urmărit: spread-ul real la EURUSD între 21 și 23 UTC.
+b) alte intervale pentru grupurile câștigătoare: 2h (nou, se construiește din 1h) și 30m pe indici și FX. Apoi h) bilanțul forward când strategiile au ~2 săptămâni pe demo (~25.12) și g) sentimentul clienților (state/sentiment.csv, de reluat pe la 01.01.2027). De urmărit: spread-ul real la EURUSD între 21 și 23 UTC. Filtrul de oră (e) e acoperit pe 15m FX și pe 1h; nu mai merită reluat fără date noi.
+
+## 2026-12-18 (3) · e) Filtrul de oră pe 1h, FX și indici
+
+**Rezumat**
+- Cont demo: −3,27% de la start (−1% de la 11.12, când au pornit strategiile X). O singură tranzacție nouă închisă de azi-dimineață: US500_4h_RSI2 short, stop, −2,30% din preț. E prima pierdere mare a unei strategii de revenire la medie, dar e în limita de risc.
+- Deschise: GBPUSD_4h_X_don inversat (long), USDJPY_4h_X_z inversat (short), USDJPY_4h_X_wr (long). Cele două pe USDJPY sunt în sens opus și se compensează în parte.
+- Prea devreme pentru concluzii la forward: strategiile validate au 0–2 tranzacții fiecare. BTC inversat și EURUSD (3 din 3) sunt pe plus; strategiile de pe USDJPY (1 din 7 în laborator) și UK100 (0 din 1) sunt pe minus.
+- Testat: ~13.700 de variante. Pus pe demo: 1 (UK100 1h). Pus doar în laborator: 1 (US100 1h). Scos: nimic.
+- Propun: să nu schimbăm nimic pe demo până la bilanțul din ~25.12.
+
+**Sănătate:** bucla rulează. Două avertismente la 14:01 și 14:06 UTC: Capital.com a refuzat mutarea stopului la USDJPY_4h_X_macd pentru că era prea aproape de preț. Poziția s-a închis pe plus la 14:11, deci nu am schimbat codul. Dacă se repetă des, stopul trebuie pus la cea mai apropiată valoare permisă.
+
+**Ce s-a testat (13.665 de variante, aceleași praguri, 70% / 30%):**
+1. Runda largă: 5.376 de variante (wr / z / kel, 8 piețe, 1h, fără filtru și cu 6 ferestre de oră). Au trecut 93 (1,7%). Cu filtru trec mai puține (71 din 4.608, 1,5%) decât fără (22 din 768, 2,9%), deci **filtrul de oră nu ajută în general**.
+2. Strategiile X pe 1h de pe demo, cu 11 ferestre de oră: 120 de variante. Niciuna nu merită schimbată: PF-ul crește uneori, dar profitul total scade.
+3. Grilă fină, ferestre între 7 și 19 UTC: 8.064 de variante pe US100, US500, UK100, EURUSD, US30, DAX.
+4. Verificarea celor 2 finaliste: 105 variante (costuri, vecini, ferestre mutate oră cu oră).
+
+| Strategie | Primele 70% | Ultimele 30% | Unde |
+|---|---|---|---|
+| UK100_1h_X_z-20-2-200-1-24-5-25-9-15 (z-score ±2, cu trendul, ADX ≤ 25, semnale 9–15 UTC, long și short) | 68 tr., 76% pe plus, PF 1,88, +7,1%, cădere 2,8% | 29 tr., 83% pe plus, PF 3,43, +5,2%, cădere 1,4% | laborator și demo |
+| US100_1h_X_wr-28-10-200-1-24-5-9-15 (Williams %R, cu trendul, semnale 9–15 UTC, long și short) | 76 tr., 74% pe plus, PF 2,96, +29,5%, cădere 2,9% | 38 tr., 66% pe plus, PF 1,49, +6,3%, cădere 3,4% | doar laborator |
+
+- **UK100:** aproape toți vecinii de parametri trec, iar strategia trece și fără filtrul de oră. Trece la costuri duble, pică la triple. Puncte slabe: fereastra de oră e sensibilă (6 din 15 ferestre trec), semestrul 2 din 2025 a fost ușor pe minus, iar 62 din 97 de tranzacții au loc când altă strategie UK100 e deschisă. PF 3,43 vine din doar 29 de tranzacții; nu trebuie așteptat în viitor.
+- **US100, de ce nu pe demo, deși trece toate pragurile (decizia mea):** aceeași regulă pe US500, o piață aproape identică, arată excelent în primele 70% (PF ~2) și pierde în ultimele 30% (PF ~0,6; 0 din 15 ferestre trec). Pe US30 pierde și ea. În plus, 84 din 114 tranzacții se suprapun cu strategiile US100 de pe demo, iar partea short e aproape zero în ultimele 30% (PF 1,12). O urmărim în laborator.
+- **EURUSD, semnal clar de potrivire pe trecut:** cu filtru de oră, sute de variante trec primele 70%, dar în ultimele 30% au PF median ~0,9 (pierd). Nepus nimic.
+- US500, US30, DAX: câteva treceri izolate. GBPUSD: 10 treceri cu filtru, doar în runda largă, fără grilă fină. USDJPY: 0.
+- Verificat: pe ferestre de 1.000 de lumânări (cât vede bucla live), motorul dă aceleași tranzacții ca backtestul (16 din 16 la US100, 8 din 8 la UK100).
+
+**Risc de noroc:** ~13.700 de variante azi în runda asta (în total ~67.000 de la 11.12). Ultimele 30% au fost deja folosite de multe ori la alegere, deci doar forward-ul mai e un test curat.
+
+**Scos de pe demo:** nimic. Cele 2 US500 MR respinse la backtest rămân pe demo, în așteptarea deciziei lui Bogdan.
 
 ## 2026-12-18 (2) · Notificări și rulare fără Mac
 
