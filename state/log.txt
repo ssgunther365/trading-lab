@@ -4108,3 +4108,4 @@
 2026-12-18T14:01:16Z ok 0 evenimente, 0 alerte
 2026-12-18T14:06:15Z DEMO stop USDJPY_4h_X_macd-0-1-48-3-2-25: PUT /api/v1/positions/00000000-7baa-ca14-04a0-a0b30015549e: HTTP 400 b'{"errorCode":"error.invalid.stoploss.minvalue: 161.713"}'
 2026-12-18T14:06:15Z ok 0 evenimente, 0 alerte
+2026-12-18T14:11:19Z ok 0 evenimente, 0 alerte
