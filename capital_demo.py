@@ -202,7 +202,9 @@ def sync(L, strategies, demo_state, now, log, dm=None):
     # 1) pozitii inchise pe Capital.com (stop/tinta atinse sau manual)
     for sid, d in list(deals.items()):
         if d and d['dealId'] not in open_ids:
-            record_close(sid, d, 0, 'stop/țintă Capital')
+            try: m = dm.market(d['epic']); lvl0 = (m['bid'] + m['offer']) / 2      # aproximare: stopul / tinta au fost atinse in ultimele ~5 minute
+            except Exception: lvl0 = 0
+            record_close(sid, d, lvl0, 'stop/țintă Capital')
             msgs.append(f"ℹ️ DEMO {nm(sid)}: poziția {d['dir_txt']} s-a închis pe Capital.com (stop/țintă atinse sau manual).")
             deals[sid] = None
     # 2) inchideri: contul are pozitie, laboratorul nu mai vrea (sau vrea directia opusa)
