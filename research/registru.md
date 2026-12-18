@@ -3,7 +3,46 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-g) sentimentul clienților (state/sentiment.csv are abia ~10 zile; de reluat după ~3–4 săptămâni, pe la 01.01.2027), apoi a) FX pe 15m cu alte familii (wr/z pe GBPUSD și USDJPY, cu ADX), apoi h) bilanțul forward când strategiile au ~2 săptămâni pe demo.
+e) filtrul de oră pe strategiile FX de pe 1h și pe indici (azi a mers doar pe FX 15m), apoi h) bilanțul forward când strategiile au ~2 săptămâni pe demo (~25.12) și g) sentimentul clienților (state/sentiment.csv, de reluat pe la 01.01.2027). De urmărit: spread-ul real la EURUSD între 21 și 23 UTC.
+
+## 2026-12-18 · a) FX pe 15m + e) ora din zi, plus o reparație la stopul pe USDJPY
+
+**Sănătate:** bucla rulează, fără erori noi de date (un singur timeout pe 17.12, refăcut singur).
+
+**Greșeală găsită și reparată (capital_demo.py):** la USDJPY stopul trimis la Capital.com era rotunjit la o zecimală, iar stopul mobil se muta doar dacă avea de câștigat peste 0,5 yeni. La USDJPY_4h_X_macd stopul de pe demo rămăsese la 162,0, deși laboratorul îl avea la 161,57. Acum stopul are 3 zecimale (USDJPY, petrol) și se mută la fiecare 0,005. În plus: dacă prețul a trecut deja de stopul din laborator, poziția se închide imediat. Prima rulare după reparație a închis acel short la 161,678 (+0,30%). Limitele de risc au rămas neschimbate.
+
+**Demo:** cont −3,14% de la start. Închise din 17.12: USDJPY_4h_X_z inversat −0,09%, USDJPY_15m_X_z stop (−0,17% în laborator), UK100_1h_X_z short stop (−0,77% în laborator), USDJPY_1h_X_kel inversat −0,17%, USDJPY_4h_X_macd short +0,30%. Deschise: GBPUSD_4h_X_don inversat (long), USDJPY_4h_X_z inversat (short), USDJPY_4h_X_wr (long), US500_4h_RSI2 (short). Toate au sub 30 de tranzacții la forward.
+
+**Ce s-a testat (3.888 de variante noi, aceleași praguri, ~3 ani, 70% / 30%):** revenire la medie (wr / z / kel) pe EURUSD, GBPUSD, USDJPY la 15m, cu intrări doar în anumite ore (UTC).
+1. Runda largă: 2.016 variante, 7 ferestre de oră. Au trecut 51 (2,5%). Noaptea asiatică (0–6 UTC) pierde aproape peste tot.
+2. Grilă fină în jurul grupurilor bune: 1.872 de variante. Au trecut 344 (18%). Cele care au trecut au fost retestate cu costuri ×1,5 / ×2 / ×3.
+
+| Grup | Trec | Trec și cu costuri duble |
+|---|---|---|
+| EURUSD seara (19–24 UTC), long, kel și z | 85 din 252 | 48 |
+| GBPUSD seara, long, kel și z | 46 din 252 | 13 |
+| USDJPY dimineața și prânzul (6–15 UTC), long, z cu ADX | 91 din 540 | 28 |
+| EURUSD după-amiaza (12–21 UTC), kel cu trend | 119 din 576 | 75 |
+
+**Pus în laborator ȘI pe demo (2):**
+
+| Strategie | Primele 70% | Ultimele 30% |
+|---|---|---|
+| EURUSD_15m_X_kel-35-2.4-0-0-48-5-19-23 (long sub banda Keltner, intrări 19–23 UTC) | 89 tr., 71% pe plus, PF 1,94, +3,9%, cădere 1,5% | 52 tr., 67% pe plus, PF 1,67, +1,5%, cădere 0,7% |
+| USDJPY_15m_X_z-60-2-0-0-48-5-25-7-13 (long la z-score < −2, ADX ≤ 25, intrări 7–13 UTC) | 100 tr., 69% pe plus, PF 1,58, +5,4%, cădere 1,4% | 39 tr., 72% pe plus, PF 1,61, +1,6%, cădere 1,2% |
+
+- Ambele trec pragurile și cu costuri duble și triple. Cu fereastra mutată oră cu oră, EURUSD trece pentru toate pornirile între 17 și 21 UTC și pică în rest; USDJPY trece la 5, 7 și 8 UTC, deci platoul lui e mai slab.
+- Puncte slabe: EURUSD a pierdut în prima jumătate din 2024 (−1,0%). 58 din 141 de tranzacții EURUSD și 89 din 139 USDJPY au loc când altă strategie de pe demo e deschisă pe aceeași piață.
+- **Atenție la costuri:** istoricul are doar prețul mediu, nu și spread-ul. În jurul orei 22 UTC spread-ul poate crește mult; forward-ul pe demo va arăta costul real.
+- Verificat: pe 3 ferestre de 1.000 de lumânări (cât vede bucla live) motorul dă aceleași tranzacții ca backtestul (6 din 6 la EURUSD, 3 din 3 la USDJPY).
+
+**Nepuse:** EURUSD după-amiaza (e în mare parte strategia EURUSD_15m_X_kel-50-2.75-600 deja pe demo, doar filtrată pe ore; majoritatea au sub 30 de tranzacții în ultimele 30%); GBPUSD seara (nu rezistă la costuri triple: 1 din 46).
+
+**Cod:** engine.py are acum parametrii h1 / h2 (fereastra de ore UTC pentru intrare) la familia X.
+
+**Risc de noroc:** azi ~3.900 de variante (în total ~53.000 de la 11.12). Orele au fost alese după ce am văzut rezultatele, deci ultimele 30% nu mai sunt un test complet curat.
+
+**Scos de pe demo:** nimic. Cele 2 US500 MR respinse la backtest rămân pe demo, în așteptarea deciziei lui Bogdan.
 
 ## 2026-12-17 · d) Ieșiri pentru strategiile X + b) aceleași rețete pe alte piețe și pe 1h/4h
 
