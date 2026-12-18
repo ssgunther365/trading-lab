@@ -81,6 +81,7 @@ def main():
     if stale: log(f'{len(stale)} semnale vechi neanuntate (rulare intarziata)')
     # executie DEMO
     demo_state = load('demo_state.json', {})
+    prev = {(c.get('dealId'), c.get('t_exit')) for c in demo_state.get('closed', [])}
     if dm is not None and not any(k.startswith('US100_') and ('5m' in k or '15m' in k) for k in errs):
         try:
             sts = [s for s in engine.S if s['id'] in engine.DEMO_IDS]
@@ -90,8 +91,13 @@ def main():
         save('demo_state.json', demo_state)
     elif cap_err and meta.get('cap_err_day') != time.strftime('%Y-%m-%d'):
         msgs.append(f'⚠️ DEMO: nu mă pot conecta la Capital.com ({cap_err}).'); meta['cap_err_day'] = time.strftime('%Y-%m-%d')
-    if msgs: notify('\n'.join('- ' + m for m in msgs), meta)
-    daily_report(L, meta, demo_state, errs)
+    # notificari pe telefon: DOAR tranzactiile DEMO inchise pe plus (dorinta lui Bogdan, 18.12.2026); restul merge doar in log
+    for m in msgs: log('info: ' + m)
+    wins = [c for c in demo_state.get('closed', []) if (c.get('dealId'), c.get('t_exit')) not in prev and (c.get('pnl') or 0) > 0]
+    if wins:
+        cap = __import__('capital_demo')
+        notify('\n'.join(f"- ✅ **Câștig DEMO** · {cap.name_of(c['sid'])} · {c.get('dir_txt', '')} · {c['pnl']:+.2f}% din preț" for c in wins) +
+               f"\n\nCont DEMO: **{demo_state.get('equity_pct', 0):+.2f}%** de la start.", meta)
     save('meta.json', meta)
     log(f"ok {len(ev)} evenimente, {len(fresh)} alerte" + (f", erori: {len(errs)}" if errs else ''))
 
