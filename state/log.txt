@@ -4116,3 +4116,5 @@
 2026-12-18T14:36:16Z ok 2 evenimente, 0 alerte
 2026-12-18T14:41:16Z ok 0 evenimente, 0 alerte
 2026-12-18T14:46:16Z ok 0 evenimente, 0 alerte
+2026-12-18T14:51:15Z info: ℹ️ DEMO US500 RSI2 4h: poziția SHORT s-a închis pe Capital.com (stop/țintă atinse sau manual).
+2026-12-18T14:51:15Z ok 6 evenimente, 0 alerte
