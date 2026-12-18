@@ -4131,3 +4131,9 @@
 2026-12-18T15:41:16Z ok 0 evenimente, 0 alerte
 2026-12-18T15:46:16Z ok 0 evenimente, 0 alerte
 2026-12-18T15:51:16Z ok 0 evenimente, 0 alerte
+2026-12-18T15:56:16Z ok 0 evenimente, 0 alerte
+2026-12-18T16:01:16Z 1 semnale vechi neanuntate (rulare intarziata)
+2026-12-18T16:01:24Z info: 🔴 DEMO USDJPY z-score inversat 4h: am ÎNCHIS SHORT la ~161.670 (intrare 161.567) → -0.06% din preț.
+2026-12-18T16:01:24Z info: 🔴 DEMO USDJPY Williams %R 4h: am ÎNCHIS LONG la ~161.658 (intrare 161.592) → +0.04% din preț.
+2026-12-18T16:01:24Z info: 🟠 DEMO UK100 z-score 1h: am DESCHIS SHORT UK100, mărime 0.07 la ~10698.3, stop 10768.2 · risc 0.48% din cont · cont -3.27% de la start.
+2026-12-18T16:01:25Z ok 4 evenimente, 0 alerte
