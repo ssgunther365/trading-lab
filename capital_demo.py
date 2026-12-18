@@ -26,7 +26,8 @@ MAX_SIZE = {'US100': 5.0, 'US500': 20.0, 'US30': 2.0, 'DE40': 5.0, 'UK100': 10.0
 MAX_OPENS_PER_DAY = 16   # pentru toate strategiile la un loc
 FRESH_SEC = 600          # deschidem doar pe semnale aparute in ultimele 10 minute
 TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '4h': 14400}
-NAMES = {'US100_15m_EMA_9-21': 'US100 trend 15m', 'US100_5m_BRK_48-3': 'US100 breakout 5m'}
+NAMES = {'US100_15m_EMA_9-21': 'US100 trend 15m', 'US100_5m_BRK_48-3': 'US100 breakout 5m',
+         'EURUSD_15m_X_kel-35-2.4-0-0-48-5-19-23': 'EURUSD Keltner 15m seara', 'USDJPY_15m_X_z-60-2-0-0-48-5-25-7-13': 'USDJPY z-score 15m dimineata'}
 MRN = {'r3': 'RSI3', 'cum': 'RSI2 cumulat', 'pb': 'Bollinger %b'}
 XN = {'wr': 'Williams %R', 'z': 'z-score', 'kel': 'Keltner', 'don': 'Donchian', 'ibs': 'IBS', 'dn': 'scaderi la rand', 'mom': 'momentum', 'macd': 'MACD', 'sqz': 'squeeze', 'rel': 'pereche'}
 INVK = {'kel', 'z', 'don'}
@@ -215,7 +216,7 @@ def sync(L, strategies, demo_state, now, log, dm=None):
                         (f" → {pnl:+.2f}% din preț" if pnl is not None else '') + '.')
             deals[sid] = None; open_ids.discard(d['dealId'])
     # 3) mutarea stopului (trailing) pentru pozitiile ramase
-    for sid, d in deals.items():
+    for sid, d in list(deals.items()):
         if not d: continue
         pos = L['s'].get(sid, {}).get('pos') or {}
         ns = pos.get('stop')
@@ -227,7 +228,14 @@ def sync(L, strategies, demo_state, now, log, dm=None):
             try:
                 dm.update_stop(d['dealId'], ns, pos.get('tgt')); d['stop'] = rnd(ns)
             except DemoError as e:
-                log(f'DEMO stop {sid}: {e}')
+                trecut = False
+                if 'invalid.stoploss' in str(e):                             # pretul a trecut deja de stopul din laborator -> inchidem acum
+                    m = dm.market(d['epic']); trecut = m['bid'] <= ns if d['dir'] == 1 else m['offer'] >= ns
+                if not trecut: log(f'DEMO stop {sid}: {e}'); continue
+                lvl = dm.close(d['dealId']); pnl = record_close(sid, d, lvl, 'stop depasit')
+                msgs.append(f"🔴 DEMO {nm(sid)}: prețul a trecut de stop; am ÎNCHIS {d['dir_txt']} la ~{fx_(lvl)} (intrare {fx_(d['level'])})" +
+                            (f" → {pnl:+.2f}% din preț" if pnl is not None else '') + '.')
+                deals[sid] = None; open_ids.discard(d['dealId'])
     # 4) deschideri pe semnale NOI
     hedge = None
     exposure = sum(notional_usd(p['market']['epic'], float(p['position']['size']), float(p['position']['level'])) for p in dm.positions()) if any(w[1] for w in want.values()) else 0
