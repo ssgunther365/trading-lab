@@ -95,6 +95,10 @@ R = [
     # 15.12.2026: momentum MACD pe USDJPY 4h, long SI short, doar cand ADX >= 25 (piata in trend), stop 3 ATR + trailing 2 ATR.
     # Din ~5.100 de variante testate azi; platou: ADX 25-28, stop 2-3, trailing 0-3 trec aproape toate. Doar pe USDJPY merge.
     ('USDJPY', '4h', 'X', dict(k='macd', tl=0, both=1, mb=48, sk=3, tr=2, amin=25)),
+    # 18.12.2026: FX pe 15m cu filtru de ora (din ~3.900 de variante testate azi; trec si cu costuri duble).
+    # EURUSD seara (19-23 UTC): long sub banda Keltner. USDJPY dimineata (7-13 UTC): long la z-score < -2, doar cand ADX <= 25.
+    ('EURUSD', '15m', 'X', dict(k='kel', n=35, th=2.4, tl=0, both=0, mb=48, sk=5, h1=19, h2=23)),
+    ('USDJPY', '15m', 'X', dict(k='z', n=60, th=2, tl=0, both=0, mb=48, sk=5, amax=25, h1=7, h2=13)),
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -134,6 +138,9 @@ DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',   
             'DAX_4h_X_rel-UK100-75-1.5-0-0-12-5-25',
             # 15.12.2026: momentum MACD + ADX pe USDJPY 4h (long si short)
             'USDJPY_4h_X_macd-0-1-48-3-2-25',
+            # 18.12.2026: FX pe 15m cu filtru de ora
+            'EURUSD_15m_X_kel-35-2.4-0-0-48-5-19-23',
+            'USDJPY_15m_X_z-60-2-0-0-48-5-25-7-13',
             ]
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
@@ -319,7 +326,8 @@ def mr_exit(ind, I, k, d):
 # ---------------------------------------------------------------------------------------------------------------
 # Familia X (din 11.12.2026): generator de strategii. p['k'] = tipul regulii de intrare; filtre si iesiri comune:
 #   tl = media lunga ca filtru de trend (0 = fara), both = si short, mb = durata maxima (lumanari), sk = stop la sk x ATR,
-#   tk = tinta la tk x ATR, tr = trailing la tr x ATR, amax/amin = filtru ADX (doar sub / peste), d = directie fixa (ore/zile)
+#   tk = tinta la tk x ATR, tr = trailing la tr x ATR, amax/amin = filtru ADX (doar sub / peste), d = directie fixa (ore/zile),
+#   h1/h2 = intra doar la semnale intre orele h1 si h2 (UTC, ora la care se inchide lumanarea)
 def adx_arr(H, L, C, n=14):
     o = [math.nan] * len(C); a = 1 / n; tr = pdm = ndm = None; ax = None
     for i in range(1, len(C)):
@@ -392,6 +400,7 @@ def x_ref(I, ref, n):
 def x_signal(st, I, i):
     p, C, k = st['p'], I.C, st['p']['k']; a = I.atr[i]
     if nan(a) or i < 2: return None
+    if p.get('h2') and not p['h1'] <= (I.T[i] + TFSEC[st['tf']]) // 3600 % 24 < p['h2']: return None    # filtru de ora (UTC), din 18.12.2026
     tl = p.get('tl', 0)
     s = I.sma(tl)[i] if tl else None
     if tl and nan(s): return None
