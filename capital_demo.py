@@ -44,8 +44,10 @@ def name_of(sid):
 def engine_mk(st): return __import__('engine').MK[st['m']]['epic']
 
 
-def rnd(x): return round(x, 5) if abs(x) < 50 else round(x, 1)       # FX cu 5 zecimale, indicii cu 1
-def fx_(x): return f'{x:.5f}' if abs(x) < 50 else f'{x:.1f}'
+def dec(x): return 5 if abs(x) < 50 else 3 if abs(x) < 1000 else 1     # FX 5 zecimale; USDJPY / petrol 3 (din 18.12.2026, inainte 1); indici 1
+def rnd(x): return round(x, dec(x))
+def fx_(x): return f'{x:.{dec(x)}f}'
+def eps_(x): return {5: 0.00005, 3: 0.005, 1: 0.5}[dec(x)]              # cat trebuie sa se miste stopul ca sa-l mutam si pe Capital.com
 
 
 class DemoError(Exception): pass
@@ -219,7 +221,7 @@ def sync(L, strategies, demo_state, now, log, dm=None):
         ns = pos.get('stop')
         if ns is None or pos.get('dir') != d['dir']: continue
         old = d.get('stop')
-        eps = 0.00005 if abs(ns) < 50 else 0.5
+        eps = eps_(ns)
         better = old is None or (ns > old + eps if d['dir'] == 1 else ns < old - eps)
         if better:
             try:
