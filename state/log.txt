@@ -4138,3 +4138,4 @@
 2026-12-18T16:01:24Z info: 🟠 DEMO UK100 z-score 1h: am DESCHIS SHORT UK100, mărime 0.07 la ~10698.3, stop 10768.2 · risc 0.48% din cont · cont -3.27% de la start.
 2026-12-18T16:01:25Z ok 4 evenimente, 0 alerte
 2026-12-18T16:06:16Z ok 0 evenimente, 0 alerte
+2026-12-18T16:11:16Z ok 0 evenimente, 0 alerte
