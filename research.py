@@ -253,11 +253,4 @@ if __name__ == '__main__':
         k = v['stage'] + (' (respinsă)' if v.get('respinsa') else ''); cnt[k] = cnt.get(k, 0) + 1
     print(json.dumps(cnt, ensure_ascii=False, indent=1))
     if errs: print('ERORI:', errs)
-    if news:
-        try:
-            import run as runner
-            meta = load('meta.json', {})
-            runner.notify('## 🎯 Strategii noi în stadiul CANDIDAT\n' + '\n'.join(f'- **{s}**' for s in news) +
-                          '\n\nAu trecut backtest, out of sample, forward și Monte Carlo. Decizia de LIVE e a ta.', meta)
-            save('meta.json', meta)
-        except Exception as e: print('notificare esuata', e)
+    if news: print('CANDIDATI NOI (fara notificare pe telefon, din 18.12.2026):', news)
