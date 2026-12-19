@@ -3,7 +3,53 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-b) alte intervale pentru grupurile câștigătoare: 2h (nou, se construiește din 1h) și 30m pe indici și FX. Apoi h) bilanțul forward când strategiile au ~2 săptămâni pe demo (~25.12) și g) sentimentul clienților (state/sentiment.csv, de reluat pe la 01.01.2027). De urmărit: spread-ul real la EURUSD între 21 și 23 UTC. Filtrul de oră (e) e acoperit pe 15m FX și pe 1h; nu mai merită reluat fără date noi.
+Proba lumânărilor decalate pe strategiile de 1h/4h deja pe demo (4h decalat cu 1–3 ore; 1h decalat cu 15–45 de minute, din istoricul de 15m) și testul placebo pentru cele de 15m și BTC. Apoi h) bilanțul forward (~25.12, cu 1h și 4h separat) și g) sentimentul clienților (state/sentiment.csv, pe la 01.01.2027). De urmărit: spread-ul real la EURUSD între 21 și 23 UTC. Intervalele 2h și 30m (b) sunt acoperite pentru wr / z / kel; nu merită reluate fără date noi.
+
+## 2026-12-19 · b) Intervale noi (2h și 30m) + testul „placebo” (cât din rezultate e noroc)
+
+**Rezumat**
+- Cont demo: −3,10% de la start (969 €). De ieri după-amiază s-au închis două poziții USDJPY 4h, aproape pe zero (+0,04% și −0,06% din preț).
+- Deschise: GBPUSD_4h_X_don inversat (long), UK100_1h_X_z-40 (short), EURUSD_15m_X_kel seara (long).
+- Strategiile de pe demo au la forward 16 tranzacții în laborator, 7 pe plus, −2,0% în total. E prea puțin pentru o concluzie; aproape tot minusul vine dintr-un singur stop pe US500.
+- Testat: ~24.600 de variante noi. Pus pe demo: 1 (USDJPY 2h). Scos: nimic.
+- **Cel mai important:** pe prețuri amestecate la întâmplare, unde nu există nimic de câștigat, trec pragurile noastre cam la fel de multe strategii ca pe prețurile reale. Doar pe 1h pare să fie ceva în plus. „A trecut backtestul” înseamnă deci mult mai puțin decât credeam; hotărăște forward-ul pe demo.
+
+**Sănătate:** bucla rulează. După modificările de azi, rularea de la 15:51 UTC a fost fără erori și strategia nouă e activă pe demo. O singură eroare nouă, la 10:01 UTC: prețurile US30 4h și UK100 4h n-au venit, s-a refăcut la rularea următoare.
+
+**1. Testul placebo.** Am amestecat lumânările fiecărei piețe în interiorul unor ferestre de 120 de lumânări: rămân trendul mare și volatilitatea, dispare orice tipar. Apoi am rulat aceeași grilă (1.280 de variante × 8 piețe pe fiecare interval, pragurile din gates.json), de 40 de ori.
+
+| Interval | Trec pe date reale | Trec pe placebo (medie) | Șansa să fie doar noroc |
+|---|---|---|---|
+| 30m | 62 | 52 | 32% |
+| 1h | 182 | 86 | 10% |
+| 2h | 68 | 124 | 83% |
+| 4h | 87 | 118 | 71% |
+
+- Cu amestecare totală (20 de rulări) ies aceleași concluzii; la 1h șansa de noroc scade la 5%.
+- Pe 1h, diferența vine de la US100, UK100 și EURUSD. Pe 4h, grila nu arată nimic peste noroc.
+- **Strategiile de pe demo, luate una câte una:** aproape toate bat placebo-ul, dar asta era de așteptat, pentru că au fost alese tocmai fiindcă arătau bine. Comparate cu cea mai bună din 1.280 de variante placebo, rămân peste noroc (șansă de cel mult ~10%) doar patru: US100_1h_X_wr-28-5, UK100_1h_X_z-20 (9–15 UTC), EURUSD_1h_X_kel-20 și EURUSD_1h_X_z-40. Urmează US100_1h_RSI2 (12%). Strategiile pe 4h sunt la 34–100%. Pentru cele de 15m și BTC nu am făcut comparația asta.
+- Limite: grila are doar wr / z / kel, iar comparația e aproximativă pentru celelalte familii. Nu dovedește că strategiile pe 4h sunt proaste, ci că istoricul nu le poate deosebi de noroc.
+
+**2. Grila pe 2h și 30m:** 20.480 de variante noi, plus 4.104 în jurul celor mai bune grupuri. Alte 20.480 pe 1h și 4h au fost rulate doar ca etalon (în mare parte testate deja). Probă nouă: aceleași reguli pe lumânări decalate (cu 1 oră la 2h, cu 15 minute la 30m). Un efect real nu ar trebui să depindă de ora la care începe lumânarea.
+
+| Finalistă | Primele 70% | Ultimele 30% | Lumânări decalate | Decizie |
+|---|---|---|---|---|
+| EURUSD_2h_X_kel-10-1.5-300 | PF 2,28 | PF 4,49 | PF 1,26 în primele 70%: pică | respinsă |
+| EURUSD_30m_X_kel-10-2-300 (ADX 30) | PF 1,89 | PF 2,23 | PF 1,06 / 0,95: pierde | respinsă |
+| **USDJPY_2h_X_wr-20-7-300-0-24-5-25** | 41 tr., 78% pe plus, PF 4,05, +7,4%, cădere 0,9% | 18 tr., 89% pe plus, PF 7,75, +2,8%, cădere 0,4% | PF 2,40 / 2,81: trece | laborator și demo |
+
+- **USDJPY 2h** (cumpără scăderea într-un trend de creștere, doar long, ADX ≤ 25): trece la costuri triple; trec vecinii cu n 14–24, media 200–400 și stopul 3–7 ATR. Am ales varianta din mijlocul platoului, nu pe cea mai bună.
+- Puncte slabe: doar 59 de tranzacții în 3 ani; în 2025 aproape zero (+0,3% din 18 tranzacții); regula nu trece pe niciuna dintre celelalte 7 piețe. Dacă ținem cont de toate piețele și intervalele încercate, șansa să fie noroc e de ~12–14%. **Un PF de 4–8 nu trebuie așteptat în viitor.**
+- O treime din intrări (20 din 59) vin când USDJPY_4h_X_wr e deja deschisă; 20 și 16 vin când e deschisă una dintre cele două strategii inversate.
+- Verificat: motorul real, pe 7 ferestre cât vede bucla live, dă aceleași tranzacții ca backtestul (25 din 25).
+
+**Cod:** engine.py, research.py și capital_demo.py știu acum lumânări de 2h (construite din 1h). Limitele de risc sunt neschimbate.
+
+**Risc de noroc:** ~24.600 de variante noi azi (în total ~92.000 de la 11.12).
+
+**Scos de pe demo:** nimic. Cele 2 US500 MR respinse la backtest rămân, în așteptarea deciziei lui Bogdan.
+
+**Propun:** (1) de acum, orice strategie nouă să treacă și testul placebo, și proba lumânărilor decalate înainte de demo; (2) la bilanțul din ~25.12, strategiile pe 1h și cele pe 4h să fie judecate separat; (3) trecerea pe bani reali să se bazeze doar pe forward, nu pe backtest.
 
 ## 2026-12-18 (3) · e) Filtrul de oră pe 1h, FX și indici
 
