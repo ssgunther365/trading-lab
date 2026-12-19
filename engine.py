@@ -103,6 +103,9 @@ R = [
     # UK100: si pe demo. US100: doar in laborator (74% din tranzactii se suprapun cu ce e pe demo, iar aceeasi regula pica pe US500).
     ('UK100', '1h', 'X', dict(k='z', n=20, th=2, tl=200, both=1, mb=24, sk=5, amax=25, h1=9, h2=15)),
     ('US100', '1h', 'X', dict(k='wr', n=28, th=10, tl=200, both=1, mb=24, sk=5, h1=9, h2=15)),
+    # 19.12.2026: prima strategie pe 2h (din ~24.600 de variante noi testate azi). Williams %R sub -93, doar long, peste media de 300, ADX <= 25.
+    # Varianta din mijlocul platoului; trece si cu costuri triple, si cu lumanarile de 2h decalate cu o ora.
+    ('USDJPY', '2h', 'X', dict(k='wr', n=20, th=7, tl=300, both=0, mb=24, sk=5, amax=25)),
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -147,11 +150,14 @@ DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',   
             'USDJPY_15m_X_z-60-2-0-0-48-5-25-7-13',
             # 18.12.2026 (3): UK100 pe 1h cu filtru de ora
             'UK100_1h_X_z-20-2-200-1-24-5-25-9-15',
+            # 19.12.2026: USDJPY pe 2h
+            'USDJPY_2h_X_wr-20-7-300-0-24-5-25',
             ]
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
-CAP_RES = {'5m': 'MINUTE_5', '15m': 'MINUTE_15', '1h': 'HOUR', '4h': 'HOUR'}   # 4h = lumanari de 1h grupate pe 4h UTC
-TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '4h': 14400}
+CAP_RES = {'5m': 'MINUTE_5', '15m': 'MINUTE_15', '1h': 'HOUR', '2h': 'HOUR', '4h': 'HOUR'}   # 2h / 4h = lumanari de 1h grupate pe ore UTC
+GRP = {'2h': 7200, '4h': 14400}       # intervalele construite din lumanari de 1h (2h: din 19.12.2026, doar cu preturi Capital.com)
+TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '2h': 7200, '4h': 14400}
 
 
 # ---------------- date ----------------
@@ -167,7 +173,7 @@ def http_json(url, headers=None, tries=3):
 
 def fetch_cap(cap, epic, tf):
     mid = lambda p: (float(p['bid']) + float(p['ask'])) / 2 if p.get('ask') is not None else float(p['bid'])
-    if tf == '4h':
+    if tf in GRP:
         F = '%Y-%m-%dT%H:%M:%S'; to = dt.datetime.utcnow().replace(minute=0, second=0, microsecond=0); P = []
         for _ in range(3):      # ~3 x 900 ore = ~110 zile de lumanari de 1h
             fr = to - dt.timedelta(hours=900)
@@ -182,9 +188,9 @@ def fetch_cap(cap, epic, tf):
         B.append(dict(t=t, o=mid(p['openPrice']), h=mid(p['highPrice']), l=mid(p['lowPrice']), c=mid(p['closePrice']),
                       v=float(p.get('lastTradedVolume') or 1)))
     B = sorted({b['t']: b for b in B}.values(), key=lambda b: b['t'])
-    if tf == '4h':
+    if tf in GRP:
         g = {}
-        for b in B: g.setdefault(b['t'] // 14400 * 14400, []).append(b)
+        for b in B: g.setdefault(b['t'] // GRP[tf] * GRP[tf], []).append(b)
         B = [dict(t=k, o=a[0]['o'], h=max(x['h'] for x in a), l=min(x['l'] for x in a), c=a[-1]['c'], v=sum(x['v'] for x in a)) for k, a in sorted(g.items())]
     return [b for b in B if b['t'] + TFSEC[tf] <= NOW]
 

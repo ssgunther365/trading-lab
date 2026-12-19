@@ -53,15 +53,15 @@ HIST_VER = 'cap3y-fin'   # schimba valoarea ca sa refaci backtestul imediat (de 
 def hist_cap_file(epic, tf):
     """Istoric lung descarcat de la Capital.com (workflow 'Istoric preturi', fisierele data/<EPIC>_<TF>.csv.gz)."""
     import gzip
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', f"{epic}_{'1h' if tf == '4h' else tf}.csv.gz")
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', f"{epic}_{'1h' if tf in engine.GRP else tf}.csv.gz")
     if not os.path.exists(f): return None
     with gzip.open(f, 'rt') as fh:
         B = [dict(t=int(x['t']), o=float(x['o']), h=float(x['h']), l=float(x['l']), c=float(x['c']), v=float(x['v'] or 1)) for x in csv.DictReader(fh)]
-    if tf != '4h': return [b for b in B if b['t'] + TFSEC[tf] <= NOW]
-    g = {}
-    for b in B: g.setdefault(b['t'] // 14400 * 14400, []).append(b)
+    if tf not in engine.GRP: return [b for b in B if b['t'] + TFSEC[tf] <= NOW]
+    g, n = {}, engine.GRP[tf]
+    for b in B: g.setdefault(b['t'] // n * n, []).append(b)
     return [dict(t=k, o=a[0]['o'], h=max(x['h'] for x in a), l=min(x['l'] for x in a), c=a[-1]['c'], v=sum(x['v'] for x in a))
-            for k, a in sorted(g.items()) if k + 14400 <= NOW]
+            for k, a in sorted(g.items()) if k + n <= NOW]
 
 
 def history(m, tf):

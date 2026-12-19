@@ -25,7 +25,7 @@ MAX_SIZE = {'US100': 5.0, 'US500': 20.0, 'US30': 2.0, 'DE40': 5.0, 'UK100': 10.0
             'EURUSD': 200000.0, 'GBPUSD': 200000.0, 'USDJPY': 200000.0, 'BTCUSD': 1.0}   # plafon tehnic absolut pe pozitie
 MAX_OPENS_PER_DAY = 16   # pentru toate strategiile la un loc
 FRESH_SEC = 600          # deschidem doar pe semnale aparute in ultimele 10 minute
-TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '4h': 14400}
+TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '2h': 7200, '4h': 14400}
 NAMES = {'US100_15m_EMA_9-21': 'US100 trend 15m', 'US100_5m_BRK_48-3': 'US100 breakout 5m',
          'EURUSD_15m_X_kel-35-2.4-0-0-48-5-19-23': 'EURUSD Keltner 15m seara', 'USDJPY_15m_X_z-60-2-0-0-48-5-25-7-13': 'USDJPY z-score 15m dimineata',
          'UK100_1h_X_z-20-2-200-1-24-5-25-9-15': 'UK100 z-score 1h la pranz'}
