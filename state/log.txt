@@ -4505,3 +4505,9 @@
 2026-12-19T23:36:10Z ok 0 evenimente, 0 alerte
 2026-12-19T23:41:09Z ok 0 evenimente, 0 alerte
 2026-12-19T23:46:09Z ok 0 evenimente, 0 alerte
+2026-12-19T23:50:42Z EROARE login Capital: POST /api/v1/session: HTTP 500 b'{"errorCode":"error.internal"}'
+2026-12-19T23:50:48Z EROARE date: USDJPY_2h: '2h'
+2026-12-19T23:50:48Z info: ⚠️ DEMO: nu mă pot conecta la Capital.com (POST /api/v1/session: HTTP 500 b'{"errorCode":"error.internal"}').
+2026-12-19T23:50:48Z ok 0 evenimente, 0 alerte, erori: 1
+2026-12-19T23:56:09Z ok 0 evenimente, 0 alerte
+2026-12-20T00:01:08Z ok 2 evenimente, 0 alerte
