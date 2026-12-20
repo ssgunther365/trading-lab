@@ -3,7 +3,77 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-Proba lumânărilor decalate pe strategiile de 1h/4h deja pe demo (4h decalat cu 1–3 ore; 1h decalat cu 15–45 de minute, din istoricul de 15m) și testul placebo pentru cele de 15m și BTC. Apoi h) bilanțul forward (~25.12, cu 1h și 4h separat) și g) sentimentul clienților (state/sentiment.csv, pe la 01.01.2027). De urmărit: spread-ul real la EURUSD între 21 și 23 UTC. Intervalele 2h și 30m (b) sunt acoperite pentru wr / z / kel; nu merită reluate fără date noi.
+h) Bilanțul forward (~25.12), cu 1h și 4h separat și cu cele 3 grupe de rezistență de mai jos (3/3, 1–2/3, 0/3 decalaje). Apoi g) sentimentul clienților (state/sentiment.csv, pe la 01.01.2027). De încercat: aceeași strategie împărțită pe mai multe decalaje (câte un sfert de risc pe fiecare), ca rezultatul să nu mai depindă de minutul la care începe lumânarea. De urmărit: spread-ul real la EURUSD între 21 și 23 UTC. Grilele wr / z / kel / rsi pe 1h, 2h, 4h sunt acoperite pe toate cele 12 piețe; nu merită reluate fără date noi.
+
+## 2026-12-20 · e) Proba lumânărilor decalate pe demo + placebo pentru FX 15m și BTC + stop la strategiile inversate
+
+**Rezumat**
+- Cont demo: −3,54% de la start (era −3,10% ieri). O singură tranzacție nouă: BTC inversat, long, −0,91% din preț.
+- Deschise: GBPUSD_4h_X_don inversat (long), UK100_1h_X_z-40 (short), EURUSD_15m_X_kel seara (long).
+- Forward: 17 tranzacții închise în laborator la strategiile de pe demo, 7 pe plus, −4,0% în total. Aproape tot minusul vine din două tranzacții: US500 (−2,2%) și BTC (−2,0%). Prea puțin pentru o concluzie.
+- **Cel mai important:** când lumânările încep cu 15–45 de minute (la 1h) sau 1–3 ore (la 4h) mai târziu, strategiile de pe demo rămân pe plus în ansamblu, dar pierd ~40% din profitul din backtest. Doar 8 din 32 trec toate pragurile la toate decalajele.
+- Pus pe demo: 1 (US100 4h). Doar în laborator: 5. Scos: nimic.
+
+**Sănătate:** bucla rulează. **Problemă găsită și reparată (engine.py):** când pica login-ul la Capital.com (19.12, 23:50 UTC), laboratorul trecea singur pe prețurile Yahoo, care sunt altele decât cele Capital.com; puteau apărea stopuri și tranzacții false. N-am găsit urme în rezultate (era weekend, piețele închise). Acum, la login picat, piețele cu preț Capital.com așteaptă rularea următoare și recuperează lumânările ratate. Limitele de risc sunt neschimbate.
+
+**1. Lumânări decalate, 32 de strategii de pe demo (1h / 2h / 4h).** Cele de 15m nu se pot verifica, nu avem date mai fine.
+
+| Trec toate pragurile la… | Strategii |
+|---|---|
+| toate cele 3 decalaje (8) | EURUSD_1h_X_kel-20, EURUSD_1h_X_z-40, USDJPY_2h_X_wr-20, USDJPY_4h_X_macd, US100_1h_X_wr-28-5, UK100_1h_X_z-40, DAX_4h_X_wr-28, DAX_4h_X_rel-UK100 |
+| 1 sau 2 decalaje (11) | EURUSD_1h_X_kel-10, EURUSD_4h_RSI2, EURUSD_1h_MR_cum, US100_1h_MR_pb, US100_1h_X_wr-28-10, GBPUSD_1h_X_rel, GBPUSD_4h_X_don inversat, UK100_1h_X_wr-28, UK100_1h_X_z-20 (9–15 UTC), US500_4h_RSI2, US30_4h_X_wr |
+| niciunul (13) | EURUSD_1h_MR_r3, USDJPY_1h_X_kel inversat, USDJPY_4h_X_wr, USDJPY_4h_X_z inversat, US100_1h_RSI2, US100_1h_X_z-40, GBPUSD_4h_X_wr, GBPUSD_4h_X_kel, UK100_4h_X_wr, US500_1h_MR_cum, US500_4h_MR_r3, US500_4h_X_wr, BTCC_1h_X_z inversat |
+
+- Profit total (fără BTC, levier 1:1, ~3 ani): +339% pe lumânările normale, +206% în medie pe cele decalate. Pe 1h scade de la +184 la +104, pe 4h de la +147 la +97. Diferența e probabil noroc prins la alegere, deci **de la backtest trebuie scăzut cel puțin 40%.**
+- Pe cel puțin un decalaj ajung la zero sau pe minus: US100_1h_RSI2, US500_4h_RSI2, cele două US500 MR, GBPUSD_4h_X_kel, BTC inversat (+67 → +9 / −22 / +33).
+- Unele pică doar pentru că rămân cu prea puține tranzacții; proba arată rezistența, nu e o respingere.
+- Intrarea cu 15 minute întârziere costă puțin: +325% față de +339%. Pe demo, la intrare și ieșire diferența față de laborator e de obicei sub 0,1% din preț. Excepție azi: BTC a căzut cu 1% în primul minut (în favoarea noastră: −0,91% pe demo, −2,01% în laborator).
+
+**2. Grila mare, judecată și pe decalaje:** 51.840 de variante (wr / z / kel / rsi, 12 piețe, 1h / 2h / 4h), fiecare pe 4 decalaje. Criteriul „robust” a fost fixat înainte: trece pragurile și rămâne pe plus la toate decalajele, în ambele perioade. Comparat cu 200 de rulări pe prețuri amestecate (două feluri de amestecare).
+
+| Interval | Robuste pe date reale | Robuste pe placebo (medie) | Șansa să fie doar noroc |
+|---|---|---|---|
+| 1h | 66 | 32–39 | 8–15% |
+| 2h | 22 | 60–85 | 89–97% |
+| 4h | 47 | 69–111 | 71–93% |
+
+- Cu pragurile obișnuite, pe 1h șansa de noroc e 3–4%. Semnalul vine de la **EURUSD 1h (3–4%) și US100 1h (4–6%)**; UK100 1h 12–15%. Restul nu se deosebesc de noroc. Confirmă concluzia de ieri.
+- Aur și argint: 0 variante robuste pe orice interval. Petrol: 3, tot la nivelul norocului.
+
+**3. Placebo pentru FX 15m și strategii inversate** (1.296 + 2.520 de variante, 120 de rulări placebo):
+
+| Grup | Trec real | Trec placebo (medie) | Șansa de noroc |
+|---|---|---|---|
+| EURUSD 15m | 34 | ~3 | 2% |
+| din care seara, 19–23 UTC | 16 | 0,6 | 2% |
+| GBPUSD 15m (seara și dimineața) | 16 | ~2 | 2–3% |
+| USDJPY 15m | 7 | ~6 | 39% |
+| BTC 1h inversat | 5 | ~1 | 8% |
+| USDJPY inversat, 1h / 4h | 3 / 13 | 3–9 / 2–4 | 39–51% / 5–13% |
+
+- **EURUSD 15m e cel mai convingător grup de până acum.** Rezerva: istoricul nu are spread-ul real de seară. GBPUSD 15m rămâne în afară, fiindcă pe 18.12 a picat la costuri triple.
+- Cele două strategii USDJPY 15m de pe demo nu se deosebesc de noroc.
+
+**4. Strategiile inversate nu au stop de protecție.** Demo-ul le dimensionează ca și cum stopul ar fi la 1%, deci riscul real poate depăși 0,5%: cea mai mare pierdere BTC din istoric (−8,1% din preț) ar fi costat ~4% din cont. Am testat 36 de variante cu stop:
+- USDJPY 1h, USDJPY 4h și BTC cu stop la 4 ATR: aproape același profit, iar cea mai mare pierdere la BTC scade la −5,4%. Toate trei trec pragurile. Le-am pus în laborator, lângă cele vechi.
+- GBPUSD Donchian: cu orice stop testat nu mai câștigă (PF ~1). Semn că avantajul ei e fragil.
+
+**5. Idee nouă: „cumpără scăderea adâncă” pe indici, 4h** (prețul la peste 2,5 ATR sub media de 50, fără filtru de trend, doar long). A ieșit din testul pe grupuri: aceeași regulă pe mai multe piețe deodată. Grilă fină: 5.600 de variante pe 5 indici. Fără filtru ADX trec 282 din 560 la US500, 149 la US30, 61 la US100, 52 la UK100, 28 la DAX.
+
+| Strategie | Primele 70% | Ultimele 30% | Unde |
+|---|---|---|---|
+| **US100_4h_X_kel-50-2.5-0-0-12-5** | 56 tr., 66% pe plus, PF 1,84, +29,8%, cădere 12,4% | 30 tr., 70% pe plus, PF 2,41, +24,3%, cădere 4,6% | laborator și demo |
+| US500_4h_X_kel-50-2.5-0-0-12-3 | PF 1,42, pică: nu bate hold-ul | PF 2,01 | doar laborator |
+| US30_4h_X_kel-50-2.5-0-0-12-3 | PF 1,42, pică: nu bate hold-ul | PF 1,47 | doar laborator |
+
+- US100: pe plus în fiecare semestru din 2024 încoace și la costuri triple; rămâne pe plus la toate decalajele, dar pragul de cădere sau cel de hold pică la 2 din 3. Nicio intrare nu se suprapune cu strategiile US100 de pe demo. Bate clar intrările la întâmplare. Fereastra live dă aceleași tranzacții (59 din 59).
+- **Puncte slabe:** testul placebo comun dă 12–31% șansă de noroc, deci nu e dovedită. Câștigă în cădere, deci în aprilie 2025 toți indicii au pierdut în aceeași săptămână. De aceea am pus pe demo un singur indice (68 din 86 de intrări US500 vin când US100 e deja deschisă). **PF 2,4 nu trebuie așteptat în viitor.**
+
+**Risc de noroc:** ~61.300 de variante rulate azi, din care cel puțin ~33.000 noi (în total ~125.000 de la 11.12). Ultimele 30% au fost folosite de multe ori la alegere; doar forward-ul mai e un test curat.
+
+**Scos de pe demo:** nimic; nicio strategie nu are 30 de tranzacții la forward.
+
+**Propun (decide Bogdan):** (1) scoaterea de pe demo a celor două US500 MR: sunt respinse la backtest și pică și la decalaje; (2) înlocuirea pe demo a celor trei strategii inversate (USDJPY 1h, USDJPY 4h, BTC) cu variantele cu stop; (3) la bani reali, primele candidate să fie cele 8 care trec la toate decalajele, dacă le confirmă forward-ul.
 
 ## 2026-12-19 · b) Intervale noi (2h și 30m) + testul „placebo” (cât din rezultate e noroc)
 

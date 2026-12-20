@@ -106,6 +106,16 @@ R = [
     # 19.12.2026: prima strategie pe 2h (din ~24.600 de variante noi testate azi). Williams %R sub -93, doar long, peste media de 300, ADX <= 25.
     # Varianta din mijlocul platoului; trece si cu costuri triple, si cu lumanarile de 2h decalate cu o ora.
     ('USDJPY', '2h', 'X', dict(k='wr', n=20, th=7, tl=300, both=0, mb=24, sk=5, amax=25)),
+    # 20.12.2026: 'cumpara scaderea adanca' pe indicii SUA, 4h, fara filtru de trend (Keltner 50, prag 2,5 ATR), doar long.
+    # US100: si pe demo. US500 / US30: doar laborator (acelasi pariu: 68 din 86 de intrari US500 vin cand US100 e deja deschisa).
+    # Placebo: 12-31% sansa sa fie doar noroc; hotaraste forward-ul.
+    ('US100', '4h', 'X', dict(k='kel', n=50, th=2.5, tl=0, both=0, mb=12, sk=5)),
+    ('US500', '4h', 'X', dict(k='kel', n=50, th=2.5, tl=0, both=0, mb=12, sk=3)),
+    ('US30', '4h', 'X', dict(k='kel', n=50, th=2.5, tl=0, both=0, mb=12, sk=3)),
+    # 20.12.2026: strategiile inversate de pe demo, dar cu stop de protectie la 4 ATR (tk la inversate = stopul). Doar laborator, pentru comparatie.
+    ('USDJPY', '1h', 'X', dict(k='kel', n=10, th=2.5, tl=0, both=1, mb=24, sk=5, inv=1, tk=4)),
+    ('USDJPY', '4h', 'X', dict(k='z', n=10, th=2, tl=0, both=1, mb=12, sk=5, inv=1, tk=4)),
+    ('BTCC', '1h', 'X', dict(k='z', n=10, th=2.5, tl=0, both=1, mb=24, sk=5, inv=1, tk=4)),
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -152,6 +162,8 @@ DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',   
             'UK100_1h_X_z-20-2-200-1-24-5-25-9-15',
             # 19.12.2026: USDJPY pe 2h
             'USDJPY_2h_X_wr-20-7-300-0-24-5-25',
+            # 20.12.2026: US100 4h, cumpara scaderea adanca
+            'US100_4h_X_kel-50-2.5-0-0-12-5',
             ]
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
@@ -640,8 +652,11 @@ def run_lab(cap=None):
     """Proceseaza toate strategiile; intoarce (evenimente, preturi curente, erori)."""
     L = load('lab_state.json', dict(start=NOW, s={}))
     feeds, errs, out, ev = {}, [], [], []
+    if cap is None and 'cap' in L.get('src', {}).values():      # din 20.12.2026: nu amestecam preturile Yahoo cu cele Capital.com
+        errs.append('fara Capital.com: pietele cu pret Capital asteapta rularea urmatoare')
     for st in S:
         key = st['m'] + '_' + st['tf']
+        if cap is None and L.get('src', {}).get(key) == 'cap': continue      # login picat: lumanarile ratate se proceseaza la rularea urmatoare
         try:
             if key not in feeds:
                 B = fetch(st['m'], st['tf'], cap)
