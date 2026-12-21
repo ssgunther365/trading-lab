@@ -3,7 +3,55 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) Bilanțul forward (~25.12), cu 1h și 4h separat și cu cele 3 grupe de rezistență de mai jos (3/3, 1–2/3, 0/3 decalaje). Apoi g) sentimentul clienților (state/sentiment.csv, pe la 01.01.2027). De încercat: aceeași strategie împărțită pe mai multe decalaje (câte un sfert de risc pe fiecare), ca rezultatul să nu mai depindă de minutul la care începe lumânarea. De urmărit: spread-ul real la EURUSD între 21 și 23 UTC. Grilele wr / z / kel / rsi pe 1h, 2h, 4h sunt acoperite pe toate cele 12 piețe; nu merită reluate fără date noi.
+h) Bilanțul forward (~25.12), cu 1h și 4h separat și cu cele 3 grupe de rezistență (3/3, 1–2/3, 0/3 decalaje). Apoi g) sentimentul clienților (state/sentiment.csv, pe la 01.01.2027). De urmărit: spread-ul real seara (21–23 UTC) la EURUSD și EURJPY, din tranzacțiile demo. Idee: aceeași regulă de seară pe GBPJPY, AUDJPY, CADJPY, EURCHF (istoric de descărcat cu workflow-ul „Istoric preturi”). Grilele wr / z / kel / rsi pe 1h, 2h, 4h sunt acoperite pe cele 12 piețe vechi; nu merită reluate fără date noi.
+
+## 2026-12-21 (2) · b) Piețe noi: 6 perechi FX + proba „mai multe decalaje deodată”
+
+**Rezumat**
+- Cont demo: −3,38% de la start (966 €). Tranzacții închise de ieri: EURUSD 15m seara +0,15% și USDJPY 15m dimineața +0,10% (ambele pe plus). Deschise: GBPUSD_4h_X_don inversat (long), UK100_1h_X_z-40 (short), US100_1h_RSI2 și US100_1h_MR_pb (long, deschise azi la 15:01 UTC).
+- **Cel mai important:** am descărcat 3 ani de istoric pentru 6 perechi FX noi (AUDUSD, NZDUSD, USDCAD, USDCHF, EURGBP, EURJPY) și am verificat dacă ce merge pe EURUSD / GBPUSD / USDJPY merge și acolo. **Regulile de pe demo, luate exact cum sunt, NU se transferă** (4 din 108 trec, cât e norocul). **În schimb, revenirea la medie de seară (19–23 UTC) pe 15m se repetă pe alte perechi** — e prima confirmare pe piețe pe care nu le-am folosit la alegere.
+- Pus pe demo: 1 (EURJPY 15m seara). Doar în laborator: 1 (AUDUSD 1h). Scos: nimic.
+
+**Sănătate:** bucla rulează, fără erori din 20.12. Am pornit o dată workflow-ul „Istoric preturi” doar pentru cele 6 perechi noi (a mers, ~17 minute). hist.py nu mai șterge din data/README.txt piețele care nu se descarcă în acea rulare.
+
+**1. Regulile FX de pe demo, neschimbate, pe cele 6 perechi noi:** 108 variante, trec 4 (AUDUSD 1h kel-20, AUDUSD 2h wr-20, NZDUSD 4h Donchian inversat, EURGBP 15m seara). Cât te-ai aștepta din întâmplare. Confirmă ce scria pe 17.12: rețetele 1h/4h sunt legate de piața pe care au fost găsite.
+
+**2. Grilă largă pe perechile noi:** 1h/4h (wr / z / kel, cu/fără trend, ADX): 2.016 variante, trec 27 (1,3%, nivel de noroc), cu excepția AUDUSD 1h (13 din 168). Pe 15m, cu 4 ferestre de oră: 576 de variante; din cele 24 care trec, **20 sunt în fereastra de seară**.
+
+**3. Grilă fină „seara” pe 15m, toate cele 9 perechi FX:** 2.970 de variante (kel / z, 5 ferestre între 18 și 23 UTC), plus costuri ×2 și ×3 pentru cele care trec.
+
+| Pereche | Trec | Trec la costuri ×2 | Trec la costuri ×3 |
+|---|---|---|---|
+| EURUSD (deja pe demo) | 99 din 330 | 56 | 27 |
+| EURGBP | 97 | 28 | 0 |
+| EURJPY | 52 | 28 | 7 |
+| AUDUSD | 50 | 9 | 3 |
+| GBPUSD | 40 | 7 | 1 |
+| NZDUSD / USDCAD / USDCHF / USDJPY | 8 / 5 / 0 / 0 | 3 / 0 / 0 / 0 | 0 |
+
+- Efectul e pe perechile cu euro și pe AUDUSD, nu pe cele cu dolarul pe primul loc.
+- **Atenție:** ferestrele care includ ora 22–23 UTC trec mult mai des (19–23: 98 de treceri) decât cele care se opresc la 21 (19–21: 34). Exact atunci spread-ul real se lărgește, iar istoricul are doar prețul mediu. Pe EURGBP câștigul pe tranzacție e atât de mic încât dispare la costuri triple, deci nu l-am pus.
+
+**Pus în laborator ȘI pe demo (1):**
+
+| Strategie | Primele 70% | Ultimele 30% |
+|---|---|---|
+| EURJPY_15m_X_z-25-2.25-0-0-48-5-19-23 (long la z-score < −2,25, intrări 19–23 UTC) | 64 tr., 73% pe plus, PF 2,00, +3,9%, cădere 0,95% | 46 tr., 85% pe plus, PF 1,97, +1,8%, cădere 0,96% |
+
+- Pe plus în fiecare din cele 6 semestre din 2024 încoace; trece la costuri triple (PF 1,44 / 1,19); vecinii trec (n 25–40, prag 2–2,75, Keltner 25–35, ferestre 18–22 / 19–22 / 19–23 / 20–23).
+- Placebo (10 rulări pe prețuri amestecate, aceeași grilă de 330): în medie 2,3 treceri, maxim 10, față de 52 pe datele reale. Probă cu lumânări decalate nu se poate face pe 15m.
+- Puncte slabe: o treime din tranzacții (36 din 110) au loc când EURUSD seara e deja deschisă, deci e în parte același pariu. Câștigul mediu e mic (+0,05% din preț pe tranzacție), deci spread-ul real de seară decide. **PF 2 nu trebuie așteptat în viitor.**
+- Verificat: motorul, pe ferestre cât vede bucla live, dă exact tranzacțiile din backtest (49 din 49).
+
+**Doar în laborator (1):** AUDUSD_1h_X_z-20-2.5-150-1-24-5 (z-score 20, cu trendul, long și short). Grila fină (512 variante) are platou clar (88 trec, 21 și la costuri triple), dar: placebo ~10% (2 din 20 de rulări au cel puțin tot atâtea treceri) și la lumânările decalate cu 45 de minute pierde în ultimele 30%. Nu e suficient pentru demo.
+
+**Cod:** engine.py: piețele EURJPY și AUDUSD în MK. capital_demo.py: EURJPY permis; mărimea se calculează prin USDJPY (verificat: risc 0,5% și expunerea în USD corecte). Limitele de risc sunt neschimbate.
+
+**4. Proba „aceeași strategie pe 4 decalaje deodată, câte un sfert de risc”** (28 de strategii de pe demo, 1h / 2h / 4h, pe istoricul de 15m din 2024): profitul e media celor 4 decalaje (deci ~40% sub backtestul normal, ca ieri), iar căderea scade puțin față de media decalajelor (de ex. US100 RSI2 1h 7,2% → 4,7%; US500 RSI2 4h 5,8% → 3,8%). Nu crește profitul, doar netezește. Pe demo pozițiile ar deveni de 4 ori mai mici (unele sub mărimea minimă la Capital.com), iar codul s-ar complica mult. **Nu merită acum.** Confirmă lista strategiilor care depind de minutul de start: US100_1h_RSI2, US500_4h_RSI2, GBPUSD_4h_X_kel, USDJPY_4h_X_z inversat, UK100_1h_X_z-20 (9–15 UTC).
+
+**Risc de noroc:** ~7.500 de variante noi azi (plus ~13.500 de rulări placebo); în total ~132.500 de la 11.12.
+
+**Propun (decide Bogdan):** dacă EURJPY seara și EURUSD seara confirmă la forward și cu spread-ul real, să descărcăm și GBPJPY, AUDJPY, CADJPY, EURCHF pentru aceeași regulă.
 
 ## 2026-12-21 · Modificări pe demo, aprobate de Bogdan
 
