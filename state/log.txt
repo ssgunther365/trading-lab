@@ -5020,3 +5020,4 @@
 2026-12-21T17:51:22Z ok 0 evenimente, 0 alerte
 2026-12-21T17:56:23Z info: ℹ️ DEMO UK100 z-score 1h: poziția SHORT s-a închis pe Capital.com (stop/țintă atinse sau manual).
 2026-12-21T17:56:23Z ok 0 evenimente, 0 alerte
+2026-12-21T18:01:25Z ok 2 evenimente, 0 alerte
