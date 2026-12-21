@@ -112,7 +112,7 @@ R = [
     ('US100', '4h', 'X', dict(k='kel', n=50, th=2.5, tl=0, both=0, mb=12, sk=5)),
     ('US500', '4h', 'X', dict(k='kel', n=50, th=2.5, tl=0, both=0, mb=12, sk=3)),
     ('US30', '4h', 'X', dict(k='kel', n=50, th=2.5, tl=0, both=0, mb=12, sk=3)),
-    # 20.12.2026: strategiile inversate de pe demo, dar cu stop de protectie la 4 ATR (tk la inversate = stopul). Doar laborator, pentru comparatie.
+    # 20.12.2026: strategiile inversate, cu stop de protectie la 4 ATR (tk la inversate = stopul). Pe demo din 21.12.2026, in locul celor fara stop.
     ('USDJPY', '1h', 'X', dict(k='kel', n=10, th=2.5, tl=0, both=1, mb=24, sk=5, inv=1, tk=4)),
     ('USDJPY', '4h', 'X', dict(k='z', n=10, th=2, tl=0, both=1, mb=12, sk=5, inv=1, tk=4)),
     ('BTCC', '1h', 'X', dict(k='z', n=10, th=2.5, tl=0, both=1, mb=24, sk=5, inv=1, tk=4)),
@@ -125,7 +125,7 @@ S = [dict(id=sid(*r), m=r[0], tf=r[1], fam=r[2], p=r[3]) for r in R]
 ALERT_IDS = ['US100_1h_RSI2_5-80-100-24-0', 'US100_4h_RSI2_10-70-200-24-1', 'US500_4h_RSI2_10-70-200-24-1',
              'US100_4h_SWEEP_24-2-100', 'US500_4h_SWEEP_24-2-100', 'US100_15m_EMA_9-21']
 DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',          # executate AUTOMAT pe DEMO (din 07.12: toate
-            'US500_4h_RSI2_5-70-100-24-1-3', 'US500_1h_MR_cum-10-100-24-0-5', 'US500_4h_MR_r3-20-100-24-0-5',   # strategiile validate pe ~3 ani,
+            'US500_4h_RSI2_5-70-100-24-1-3',   # strategiile validate pe ~3 ani (21.12.2026: cele 2 US500 MR scoase de pe demo, raman in laborator)
             'EURUSD_4h_RSI2_5-70-200-24-1-3', 'EURUSD_1h_MR_r3-10-200-24-0-5', 'EURUSD_1h_MR_cum-10-200-24-0-5',  # long si short)
             # 11.12.2026: cele 19 strategii X validate pe ~3 ani (indici, FX, BTC; long si short)
             'USDJPY_4h_X_wr-14-15-100-0-12-5',
@@ -143,9 +143,10 @@ DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',   
             'US100_1h_X_z-40-2.5-200-0-24-3',
             'DAX_4h_X_wr-28-20-0-0-12-5-25',
             'UK100_1h_X_z-40-2-200-1-24-3',
-            'USDJPY_1h_X_kel-10-2.5-0-1-24-5-1',
-            'USDJPY_4h_X_z-10-2-0-1-12-5-1',
-            'BTCC_1h_X_z-10-2.5-0-1-24-5-1',
+            # 21.12.2026: cele 3 inversate inlocuite cu variantele cu stop de protectie la 4 ATR (decizia lui Bogdan)
+            'USDJPY_1h_X_kel-10-2.5-0-1-24-5-1-4',
+            'USDJPY_4h_X_z-10-2-0-1-12-5-1-4',
+            'BTCC_1h_X_z-10-2.5-0-1-24-5-1-4',
             'GBPUSD_4h_X_don-55-200-1-500-3-1',
             # 12.12.2026: FX pe 15m
             'EURUSD_15m_X_kel-50-2.75-600-0-48-5',

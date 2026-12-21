@@ -5,6 +5,12 @@ Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 ## Următorul subiect
 h) Bilanțul forward (~25.12), cu 1h și 4h separat și cu cele 3 grupe de rezistență de mai jos (3/3, 1–2/3, 0/3 decalaje). Apoi g) sentimentul clienților (state/sentiment.csv, pe la 01.01.2027). De încercat: aceeași strategie împărțită pe mai multe decalaje (câte un sfert de risc pe fiecare), ca rezultatul să nu mai depindă de minutul la care începe lumânarea. De urmărit: spread-ul real la EURUSD între 21 și 23 UTC. Grilele wr / z / kel / rsi pe 1h, 2h, 4h sunt acoperite pe toate cele 12 piețe; nu merită reluate fără date noi.
 
+## 2026-12-21 · Modificări pe demo, aprobate de Bogdan
+
+- **Scoase de pe demo:** US500_1h_MR_cum-10-100-24-0-5 și US500_4h_MR_r3-20-100-24-0-5. Rămân în laborator.
+- **Înlocuite pe demo:** cele 3 strategii inversate fără stop (USDJPY_1h_X_kel, USDJPY_4h_X_z, BTCC_1h_X_z) au fost înlocuite cu variantele lor cu stop de protecție la 4 ATR (ID-urile se termină în `-1-4`). Cele vechi rămân în laborator.
+- Niciuna nu avea poziție deschisă pe demo, deci nu s-a închis nimic. Pe demo sunt acum 35 de strategii. Limitele de risc sunt neschimbate.
+
 ## 2026-12-20 · e) Proba lumânărilor decalate pe demo + placebo pentru FX 15m și BTC + stop la strategiile inversate
 
 **Rezumat**
