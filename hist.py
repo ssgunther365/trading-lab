@@ -43,7 +43,13 @@ def main():
             a = dt.datetime.utcfromtimestamp(rows[0][0]).strftime('%Y-%m-%d') if rows else '-'
             rep.append(f'{epic} {tf}: {len(rows)} lumanari de la {a}' + (f' (ultima eroare: {err})' if err else ''))
             print(rep[-1], flush=True)
-    open('data/README.txt', 'w').write('Istoric Capital.com (pret mijlociu, UTC), descarcat ' + dt.datetime.utcnow().strftime('%Y-%m-%d %H:%M') + '\n' + '\n'.join(rep) + '\n')
+    old = []                                    # pastram randurile pietelor care nu s-au descarcat acum
+    if os.path.exists('data/README.txt'):
+        new = {r.split(' ')[0] + ' ' + r.split(' ')[1].rstrip(':') for r in rep}
+        for r in open('data/README.txt').read().splitlines()[1:]:
+            p = r.split(' ')
+            if len(p) > 1 and p[0] + ' ' + p[1].rstrip(':') not in new: old.append(r)
+    open('data/README.txt', 'w').write('Istoric Capital.com (pret mijlociu, UTC), actualizat ' + dt.datetime.utcnow().strftime('%Y-%m-%d %H:%M') + '\n' + '\n'.join(old + rep) + '\n')
 
 
 if __name__ == '__main__':
