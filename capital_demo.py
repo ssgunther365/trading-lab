@@ -10,19 +10,23 @@ Principiu (din 04.12.2026): contul DEMO urmeaza STAREA laboratorului, nu evenime
 import json, os, time, urllib.request, urllib.error
 
 BASE = 'https://demo-api-capital.backend-capital.com'   # DEMO — nu se schimba niciodata in cont real
-EPICS = {'US100', 'US500', 'US30', 'DE40', 'UK100', 'GOLD', 'SILVER', 'OIL_CRUDE', 'EURUSD', 'GBPUSD', 'USDJPY', 'BTCUSD'}   # instrumentele permise
+EPICS = {'US100', 'US500', 'US30', 'DE40', 'UK100', 'GOLD', 'SILVER', 'OIL_CRUDE', 'EURUSD', 'GBPUSD', 'USDJPY', 'BTCUSD', 'EURJPY'}   # instrumentele permise
+JPY_CROSS = {'EURJPY'}   # din 21.12.2026: perechi cotate in yeni, dar fara USD (valoarea in USD se calculeaza prin USDJPY)
+_UJ = [155.0]            # ultimul pret USDJPY cunoscut (se actualizeaza la fiecare dimensionare)
 
 
 def usd_base(epic): return epic.startswith('USD')          # perechi cotate in alta moneda (USDJPY): notional in USD = marimea
 
 
-def notional_usd(epic, size, level): return abs(size) if usd_base(epic) else abs(size) * level
+def notional_usd(epic, size, level):
+    if epic in JPY_CROSS: return abs(size) * level / _UJ[0]
+    return abs(size) if usd_base(epic) else abs(size) * level
 RISK_PCT = 0.005         # risc 0,5% din cont pe tranzactie (pana la stop) - din 11.12.2026, cu ~27 de strategii pe demo
 MAX_LEVERAGE = 6.0       # expunere TOTALA maxima (toate pozitiile, toate pietele) = 6x soldul contului
 DAILY_LOSS_LIMIT = 0.03  # -3% in ziua curenta -> fara intrari noi pana maine
 WEEKLY_LOSS_LIMIT = 0.06 # -6% in saptamana curenta -> fara intrari noi pana luni
 MAX_SIZE = {'US100': 5.0, 'US500': 20.0, 'US30': 2.0, 'DE40': 5.0, 'UK100': 10.0, 'GOLD': 20.0, 'SILVER': 500.0, 'OIL_CRUDE': 500.0,
-            'EURUSD': 200000.0, 'GBPUSD': 200000.0, 'USDJPY': 200000.0, 'BTCUSD': 1.0}   # plafon tehnic absolut pe pozitie
+            'EURUSD': 200000.0, 'GBPUSD': 200000.0, 'USDJPY': 200000.0, 'BTCUSD': 1.0, 'EURJPY': 200000.0}   # plafon tehnic absolut pe pozitie
 MAX_OPENS_PER_DAY = 16   # pentru toate strategiile la un loc
 FRESH_SEC = 600          # deschidem doar pe semnale aparute in ultimele 10 minute
 TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '2h': 7200, '4h': 14400}
@@ -30,7 +34,8 @@ NAMES = {'US100_15m_EMA_9-21': 'US100 trend 15m', 'US100_5m_BRK_48-3': 'US100 br
          'EURUSD_15m_X_kel-35-2.4-0-0-48-5-19-23': 'EURUSD Keltner 15m seara', 'USDJPY_15m_X_z-60-2-0-0-48-5-25-7-13': 'USDJPY z-score 15m dimineata',
          'UK100_1h_X_z-20-2-200-1-24-5-25-9-15': 'UK100 z-score 1h la pranz',
          'USDJPY_1h_X_kel-10-2.5-0-1-24-5-1-4': 'USDJPY Keltner inversat 1h (cu stop)', 'USDJPY_4h_X_z-10-2-0-1-12-5-1-4': 'USDJPY z-score inversat 4h (cu stop)',
-         'BTCC_1h_X_z-10-2.5-0-1-24-5-1-4': 'BTCC z-score inversat 1h (cu stop)'}
+         'BTCC_1h_X_z-10-2.5-0-1-24-5-1-4': 'BTCC z-score inversat 1h (cu stop)',
+         'EURJPY_15m_X_z-25-2.25-0-0-48-5-19-23': 'EURJPY z-score 15m seara'}
 MRN = {'r3': 'RSI3', 'cum': 'RSI2 cumulat', 'pb': 'Bollinger %b'}
 XN = {'wr': 'Williams %R', 'z': 'z-score', 'kel': 'Keltner', 'don': 'Donchian', 'ibs': 'IBS', 'dn': 'scaderi la rand', 'mom': 'momentum', 'macd': 'MACD', 'sqz': 'squeeze', 'rel': 'pereche'}
 INVK = {'kel', 'z', 'don'}
@@ -146,8 +151,12 @@ def size_for(dm, epic, bal, cur, price, stop, exposure_usd):
     m = dm.market(epic)
     dist = abs(price - stop) if stop else price * 0.01
     q = (1 / price) if usd_base(epic) else 1.0            # cat valoreaza in USD o unitate din moneda de cotare
+    unit = 1.0 if usd_base(epic) else price               # valoarea in USD a unei unitati din pozitie
+    if epic in JPY_CROSS:
+        u = dm.market('USDJPY'); _UJ[0] = (u['bid'] + u['offer']) / 2
+        q = 1 / _UJ[0]; unit = price / _UJ[0]
     by_risk = bal * RISK_PCT * fx / (dist * q * m['lot'])
-    by_lev = (bal * MAX_LEVERAGE * fx - exposure_usd) / ((1.0 if usd_base(epic) else price) * m['lot'])
+    by_lev = (bal * MAX_LEVERAGE * fx - exposure_usd) / (unit * m['lot'])
     raw = min(by_risk, by_lev, MAX_SIZE.get(epic, 5.0))
     if raw < m['min_size']: return 0, 0
     sz = int(raw / m['step'] + 1e-9) * m['step']

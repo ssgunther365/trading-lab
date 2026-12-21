@@ -23,6 +23,9 @@ MK = {
     'GBPUSD': dict(cost=0.00015, fin=0.0001, src='yh', sym='GBPUSD%3DX', epic='GBPUSD'),
     'USDJPY': dict(cost=0.00012, fin=0.0001, src='yh', sym='JPY%3DX', epic='USDJPY'),
     'BTCC': dict(cost=0.00084, fin=0, src='yh', sym='BTC-USD', epic='BTCUSD'),
+    # piete noi (21.12.2026), istoric Capital.com descarcat azi
+    'EURJPY': dict(cost=0.00015, fin=0.0001, src='yh', sym='EURJPY%3DX', epic='EURJPY'),
+    'AUDUSD': dict(cost=0.00015, fin=0.0001, src='yh', sym='AUDUSD%3DX', epic='AUDUSD'),
 }
 R = [
     ('US100', '15m', 'EMA', dict(a=9, b=21)), ('US100', '15m', 'EMA', dict(a=20, b=50)), ('US100', '5m', 'EMA', dict(a=50, b=200)),
@@ -116,6 +119,11 @@ R = [
     ('USDJPY', '1h', 'X', dict(k='kel', n=10, th=2.5, tl=0, both=1, mb=24, sk=5, inv=1, tk=4)),
     ('USDJPY', '4h', 'X', dict(k='z', n=10, th=2, tl=0, both=1, mb=12, sk=5, inv=1, tk=4)),
     ('BTCC', '1h', 'X', dict(k='z', n=10, th=2.5, tl=0, both=1, mb=24, sk=5, inv=1, tk=4)),
+    # 21.12.2026: revenirea la medie de SEARA pe FX se repeta pe perechi noi (testate pe 6 perechi noi, ~7.500 de variante).
+    # EURJPY seara (19-23 UTC): long la z-score < -2,25. Trece la costuri triple, pe plus in fiecare semestru; placebo: 52 trec real vs ~2 la intamplare.
+    ('EURJPY', '15m', 'X', dict(k='z', n=25, th=2.25, tl=0, both=0, mb=48, sk=5, h1=19, h2=23)),
+    # AUDUSD 1h z-score cu trend, long si short: doar laborator (pica la lumanarile decalate, placebo ~10%).
+    ('AUDUSD', '1h', 'X', dict(k='z', n=20, th=2.5, tl=150, both=1, mb=24, sk=5)),
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -165,6 +173,8 @@ DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',   
             'USDJPY_2h_X_wr-20-7-300-0-24-5-25',
             # 20.12.2026: US100 4h, cumpara scaderea adanca
             'US100_4h_X_kel-50-2.5-0-0-12-5',
+            # 21.12.2026: EURJPY 15m seara (piata noua)
+            'EURJPY_15m_X_z-25-2.25-0-0-48-5-19-23',
             ]
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
