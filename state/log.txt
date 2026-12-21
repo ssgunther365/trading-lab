@@ -4998,3 +4998,4 @@
 2026-12-21T16:06:22Z ok 0 evenimente, 0 alerte
 2026-12-21T16:11:17Z info: 🤖 Execuția automată pe DEMO e activă pentru EURJPY z-score 15m seara. Aștept primul semnal nou.
 2026-12-21T16:11:17Z ok 0 evenimente, 0 alerte
+2026-12-21T16:16:18Z ok 0 evenimente, 0 alerte
