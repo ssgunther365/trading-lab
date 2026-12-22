@@ -1,4 +1,4 @@
-Istoric Capital.com (pret mijlociu, UTC), actualizat 2026-12-21 15:42
+Istoric Capital.com (pret mijlociu, UTC), actualizat 2026-12-22 15:43
 US100 15m: 70871 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/US100?resolution=MINUTE_15&max=1000&from=2023-12-06T16:39:00&to=2023-12-16T01:39:00: HTTP 404 b'{"err)
 US100 1h: 18584 lumanari de la 2023-11-08
 US500 15m: 70771 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/US500?resolution=MINUTE_15&max=1000&from=2023-12-06T16:42:00&to=2023-12-16T01:42:00: HTTP 404 b'{"err)
@@ -35,3 +35,15 @@ EURGBP 15m: 73938 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/E
 EURGBP 1h: 19119 lumanari de la 2023-11-22
 EURJPY 15m: 73983 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/EURJPY?resolution=MINUTE_15&max=1000&from=2023-12-20T18:40:00&to=2023-12-30T03:40:00: HTTP 404 b'{"er)
 EURJPY 1h: 19128 lumanari de la 2023-11-22
+GBPJPY 15m: 74069 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/GBPJPY?resolution=MINUTE_15&max=1000&from=2023-12-21T18:28:00&to=2023-12-31T03:28:00: HTTP 404 b'{"er)
+GBPJPY 1h: 19128 lumanari de la 2023-11-23
+AUDJPY 15m: 74060 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/AUDJPY?resolution=MINUTE_15&max=1000&from=2023-12-21T18:30:00&to=2023-12-31T03:30:00: HTTP 404 b'{"er)
+AUDJPY 1h: 19126 lumanari de la 2023-11-23
+CADJPY 15m: 74064 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/CADJPY?resolution=MINUTE_15&max=1000&from=2023-12-21T18:33:00&to=2023-12-31T03:33:00: HTTP 404 b'{"er)
+CADJPY 1h: 19127 lumanari de la 2023-11-23
+EURCHF 15m: 73985 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/EURCHF?resolution=MINUTE_15&max=1000&from=2023-12-21T18:35:00&to=2023-12-31T03:35:00: HTTP 404 b'{"er)
+EURCHF 1h: 19115 lumanari de la 2023-11-23
+GBPCHF 15m: 74027 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/GBPCHF?resolution=MINUTE_15&max=1000&from=2023-12-21T18:38:00&to=2023-12-31T03:38:00: HTTP 404 b'{"er)
+GBPCHF 1h: 19126 lumanari de la 2023-11-23
+AUDNZD 15m: 73962 lumanari de la 2024-01-01 (ultima eroare: GET /api/v1/prices/AUDNZD?resolution=MINUTE_15&max=1000&from=2023-12-21T18:41:00&to=2023-12-31T03:41:00: HTTP 404 b'{"er)
+AUDNZD 1h: 19124 lumanari de la 2023-11-23
