@@ -5204,3 +5204,4 @@
 2026-12-22T08:01:26Z info: 🔴 DEMO USDJPY MACD 4h: am ÎNCHIS LONG la ~161.520 (intrare 161.701) → -0.11% din preț.
 2026-12-22T08:01:26Z info: 🟢 DEMO US100 Williams %R 1h: am DESCHIS LONG US100, mărime 0.01 la ~27631.1, stop 27172.3 · risc 0.45% din cont · cont -3.95% de la start.
 2026-12-22T08:01:26Z ok 4 evenimente, 0 alerte
+2026-12-22T08:06:23Z ok 0 evenimente, 0 alerte
