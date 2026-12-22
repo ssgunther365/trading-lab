@@ -5252,3 +5252,5 @@
 2026-12-22T11:46:19Z ok 1 evenimente, 0 alerte
 2026-12-22T11:51:22Z ok 0 evenimente, 0 alerte
 2026-12-22T11:56:19Z ok 0 evenimente, 0 alerte
+2026-12-22T12:01:20Z 1 semnale vechi neanuntate (rulare intarziata)
+2026-12-22T12:01:21Z ok 3 evenimente, 0 alerte
