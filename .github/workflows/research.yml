@@ -43,5 +43,20 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # Publicarea pe GitHub Pages pica uneori din cauza GitHub ("No artifacts named github-pages"), desi pasul de dinainte a mers.
+      # Din 22.12.2026: incercam de 3 ori; daca tot pica, rularea NU se marcheaza ca esuata (panoul se actualizeaza la rularea urmatoare).
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy2.outcome == 'failure'
+        run: sleep 120
+      - id: deploy3
+        if: steps.deploy2.outcome == 'failure'
+        continue-on-error: true
         uses: actions/deploy-pages@v4
