@@ -3,7 +3,46 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) Bilanțul forward (~25.12), cu 1h și 4h separat și cu cele 3 grupe de rezistență (3/3, 1–2/3, 0/3 decalaje). Apoi g) sentimentul clienților (state/sentiment.csv, pe la 01.01.2027). De urmărit: spread-ul real seara (21–23 UTC) la EURUSD și EURJPY, din tranzacțiile demo. Idee: aceeași regulă de seară pe GBPJPY, AUDJPY, CADJPY, EURCHF (istoric de descărcat cu workflow-ul „Istoric preturi”). Grilele wr / z / kel / rsi pe 1h, 2h, 4h sunt acoperite pe cele 12 piețe vechi; nu merită reluate fără date noi.
+h) Bilanțul forward (~25.12), cu 1h și 4h separat și cu cele 3 grupe de rezistență (3/3, 1–2/3, 0/3 decalaje). Apoi g) sentimentul clienților (state/sentiment.csv, pe la 01.01.2027). **De urmărit la fiecare tranzacție de seară pe demo (EURUSD 15m, EURJPY 15m): diferența dintre prețul de intrare pe demo și prețul din laborator** — de ea depinde tot efectul de seară (vezi 22.12). Grilele wr / z / kel / rsi pe 1h, 2h, 4h sunt acoperite; efectul de seară e acoperit pe 15 perechi FX.
+
+## 2026-12-22 · b) Seara pe FX: 6 perechi noi + la ce oră vine de fapt câștigul
+
+**Rezumat**
+- Cont demo: −4,0% de la start (964 €; ieri −3,38%). Închise de ieri: US100 RSI2 1h +0,50%, US100 MR pb 1h +0,61%, USDJPY 15m dimineața +0,08% (pe plus); UK100 z-40 short −0,64% (stop), USDJPY MACD 4h −0,11%. Deschise acum: 4 long pe US100 (1h) și GBPUSD Donchian inversat (long, din 14.12). Scăderea contului vine mai ales din pozițiile US100 încă deschise.
+- **Cel mai important:** revenirea la medie de seară se repetă pe încă 4 perechi noi (GBPJPY, EURCHF, GBPCHF, AUDNZD), deci efectul e real în date. **Dar aproape tot câștigul vine din intrările de la 21:00–23:00 UTC**, adică exact ora la care se închide New York-ul și spread-ul real la Capital.com se lărgește. Istoricul are doar prețul de mijloc. Singura tranzacție de seară de pe demo (EURUSD, 18.12, 21:01 UTC) a intrat cu ~0,035% mai prost decât prețul din laborator, cât tot avantajul mediu.
+- Pus pe demo: nimic. Adăugat în laborator: nimic. Scos: nimic.
+
+**Sănătate:** bucla rulează (stare la 5 minute), fără erori noi din 19.12. Am pornit o dată workflow-ul „Istoric preturi” pentru GBPJPY, AUDJPY, CADJPY, EURCHF, GBPCHF, AUDNZD (a mers, ~20 de minute; 15m de la 01.01.2024, 1h de la 23.11.2023, ca la celelalte).
+
+**1. Grila de seară pe cele 6 perechi noi** (kel / z, 5 ferestre între 18 și 23 UTC, long sau long+short, plus fereastra de dimineață 7–13 UTC ca martor): 2.016 variante. Costuri estimate: 0,02% (GBPJPY, AUDJPY, EURCHF), 0,025% (CADJPY), 0,03% (GBPCHF, AUDNZD).
+
+| Pereche | Trec seara (din 280) | Trec dimineața (din 56) | Trec la costuri ×2 | Trec la costuri ×3 | Placebo (medie, 8 rulări) |
+|---|---|---|---|---|---|
+| EURCHF | 95 | 0 | 23 | 1 | 0,1 (față de 45 real, doar long) |
+| AUDNZD | 89 | 0 | 4 | 0 | 0,3 (față de 37) |
+| GBPJPY | 61 | 0 | 12 | 0 | 0,4 (față de 24) |
+| GBPCHF | 56 | 0 | 12 | 0 | 0 (față de 18) |
+| AUDJPY / CADJPY | 0 / 0 | 0 / 0 | – | – | – |
+
+- Efectul nu e noroc (placebo aproape 0, dimineața 0 din 168). Dar câștigul pe tranzacție e prea mic: **nicio pereche nouă nu trece la costuri triple** (pragul folosit și pe 21.12, când EURGBP a fost lăsată afară). Deci nu le pun nici pe demo.
+
+**2. Pe ore (15 perechi FX, 2 reguli: Keltner 35 / 2,4 și z-score 25 / 2,25, doar long, câte o oră pe rând; ~360 de rulări):**
+
+| Ora de intrare (UTC) | Tranzacții | Pe plus | Câștig mediu înainte de costuri | După costuri |
+|---|---|---|---|---|
+| 0–2, 7, 10 (martor) | 14.300 | 57–64% | −0,005 … +0,007% | pierde |
+| 16–18 | 5.400 | 59–60% | +0,003 … +0,016% | pierde |
+| 19–20 | 2.480 | 62–66% | +0,002 … +0,008% | pierde |
+| **21** | 1.684 | 69% | **+0,038%** | +0,019% |
+| **22** | 1.582 | 68% | **+0,033%** | +0,015% |
+| 23 | 1.979 | 64% | +0,020% | +0,003% |
+
+- Concluzie onestă: „efectul de seară” = efectul de la închiderea New York-ului (21–23 UTC iarna). La ora aceea spread-ul real la Capital.com e de obicei de câteva ori mai mare decât ziua, iar prețul de mijloc poate avea „zvâcniri” care apoi revin. O parte din câștig poate fi doar asta. USDCHF și USDJPY pierd la toate orele de seară.
+- Pe demo avem o singură tranzacție de seară (EURUSD, +0,15%, a ieșit pe plus); la intrare prețul a fost cu ~0,035% mai prost decât în laborator, la ieșire puțin mai bun. Pe dimineață (USDJPY) intrările de pe demo au fost chiar mai bune decât în laborator. Prea puțin pentru o concluzie, dar e semnalul de urmărit.
+
+**Risc de noroc:** ~2.570 de variante noi azi (plus 4.480 de rulări placebo); în total ~135.100 de la 11.12.
+
+**Propun (decide Bogdan):** cele două strategii de seară de pe demo (EURUSD 15m, EURJPY 15m) rămân, dar le judecăm la forward după prețul real de pe demo, nu după laborator. Dacă după ~15–20 de tranzacții de seară diferența de intrare rămâne în jur de 0,03%, le scoatem. Fără perechi noi de seară până atunci.
 
 ## 2026-12-21 (2) · b) Piețe noi: 6 perechi FX + proba „mai multe decalaje deodată”
 
