@@ -5355,3 +5355,4 @@
 2026-12-22T20:01:24Z 2 semnale vechi neanuntate (rulare intarziata)
 2026-12-22T20:01:25Z info: 🔴 ÎNCHIDE SHORT **US100 · EMA 15m** la 22.12 21:45 (semnal): +1.31%
 2026-12-22T20:01:25Z ok 15 evenimente, 1 alerte
+2026-12-22T20:06:24Z ok 0 evenimente, 0 alerte
