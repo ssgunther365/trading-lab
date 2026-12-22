@@ -5190,3 +5190,4 @@
 2026-12-22T07:01:26Z info: 🟢 DEMO US100 Williams %R 1h: am DESCHIS LONG US100, mărime 0.011 la ~27679.1, stop 27224.1 · risc 0.49% din cont · cont -3.88% de la start.
 2026-12-22T07:01:26Z ok 3 evenimente, 0 alerte
 2026-12-22T07:06:20Z ok 1 evenimente, 0 alerte
+2026-12-22T07:11:22Z ok 0 evenimente, 0 alerte
