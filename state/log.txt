@@ -5614,3 +5614,4 @@
 2026-12-23T15:41:43Z info: 🤖 Execuția automată pe DEMO e activă pentru GBPJPY pereche cu USDJPY 2h. Aștept primul semnal nou.
 2026-12-23T15:41:43Z ok 0 evenimente, 0 alerte
 2026-12-23T15:46:44Z ok 0 evenimente, 0 alerte
+2026-12-23T15:51:44Z ok 2 evenimente, 0 alerte
