@@ -5512,3 +5512,7 @@
 2026-12-23T07:46:18Z ok 7 evenimente, 1 alerte
 2026-12-23T07:51:19Z ok 0 evenimente, 0 alerte
 2026-12-23T07:56:18Z ok 0 evenimente, 0 alerte
+2026-12-23T08:01:26Z info: 🔴 DEMO US100 Bollinger %b 1h: am ÎNCHIS LONG la ~27533.2 (intrare 27350.5) → +0.67% din preț.
+2026-12-23T08:01:26Z info: 🔴 DEMO US100 Williams %R 1h: am ÎNCHIS LONG la ~27530.9 (intrare 27679.1) → -0.54% din preț.
+2026-12-23T08:01:26Z info: 🟢 DEMO USDJPY MACD 4h: am DESCHIS LONG USDJPY, mărime 900.0 la ~161.736, stop 160.872 · risc 0.46% din cont · cont -2.89% de la start.
+2026-12-23T08:01:26Z ok 6 evenimente, 0 alerte
