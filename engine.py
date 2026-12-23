@@ -26,6 +26,8 @@ MK = {
     # piete noi (21.12.2026), istoric Capital.com descarcat azi
     'EURJPY': dict(cost=0.00015, fin=0.0001, src='yh', sym='EURJPY%3DX', epic='EURJPY'),
     'AUDUSD': dict(cost=0.00015, fin=0.0001, src='yh', sym='AUDUSD%3DX', epic='AUDUSD'),
+    # 23.12.2026: GBPJPY (pereche fata de USDJPY), istoric Capital.com descarcat pe 22.12
+    'GBPJPY': dict(cost=0.0002, fin=0.0001, src='yh', sym='GBPJPY%3DX', epic='GBPJPY'),
 }
 R = [
     ('US100', '15m', 'EMA', dict(a=9, b=21)), ('US100', '15m', 'EMA', dict(a=20, b=50)), ('US100', '5m', 'EMA', dict(a=50, b=200)),
@@ -124,6 +126,12 @@ R = [
     ('EURJPY', '15m', 'X', dict(k='z', n=25, th=2.25, tl=0, both=0, mb=48, sk=5, h1=19, h2=23)),
     # AUDUSD 1h z-score cu trend, long si short: doar laborator (pica la lumanarile decalate, placebo ~10%).
     ('AUDUSD', '1h', 'X', dict(k='z', n=20, th=2.5, tl=150, both=1, mb=24, sk=5)),
+    # 23.12.2026: perechi pe crucile FX noi (~4.300 de variante). GBPJPY fata de USDJPY pe 2h (raportul = practic GBPUSD):
+    # long GBPJPY cand raportul e la z < -2,5 pe 50 de lumanari. Placebo (referinta decalata in timp): 0,3 treceri vs 11 reale;
+    # z-score simplu pe GBPJPY: 1 din 240. Trece la toate 4 decalajele de lumanare; la costuri x3 trece la 3 din 4.
+    ('GBPJPY', '2h', 'X', dict(k='rel', ref='USDJPY', n=50, th=2.5, tl=0, both=0, mb=24, sk=5)),
+    # aceeasi idee, long si short, n=100: doar laborator (la costuri x3 trece doar la 2 din 4 decalaje).
+    ('GBPJPY', '2h', 'X', dict(k='rel', ref='USDJPY', n=100, th=2.5, tl=0, both=1, mb=24, sk=5)),
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -175,6 +183,8 @@ DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',   
             'US100_4h_X_kel-50-2.5-0-0-12-5',
             # 21.12.2026: EURJPY 15m seara (piata noua)
             'EURJPY_15m_X_z-25-2.25-0-0-48-5-19-23',
+            # 23.12.2026: GBPJPY 2h, pereche fata de USDJPY (piata noua)
+            'GBPJPY_2h_X_rel-USDJPY-50-2.5-0-0-24-5',
             ]
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)

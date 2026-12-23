@@ -3,7 +3,56 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) Bilanțul forward (~25.12), cu 1h și 4h separat și cu cele 3 grupe de rezistență (3/3, 1–2/3, 0/3 decalaje). Apoi g) sentimentul clienților (state/sentiment.csv, pe la 01.01.2027). **De urmărit la fiecare tranzacție de seară pe demo (EURUSD 15m, EURJPY 15m): diferența dintre prețul de intrare pe demo și prețul din laborator** — de ea depinde tot efectul de seară (vezi 22.12). Grilele wr / z / kel / rsi pe 1h, 2h, 4h sunt acoperite; efectul de seară e acoperit pe 15 perechi FX.
+h) Bilanțul forward (~25.12), cu 1h și 4h separat și cu cele 3 grupe de rezistență (3/3, 1–2/3, 0/3 decalaje). Apoi g) sentimentul clienților (state/sentiment.csv, pe la 01.01.2027). **De urmărit la fiecare tranzacție de seară pe demo (EURUSD 15m, EURJPY 15m): diferența dintre prețul de intrare pe demo și prețul din laborator** (vezi 22.12). De urmărit și GBPJPY 2h (nouă pe demo din 23.12): diferența de preț la intrare și suprapunerea cu celelalte poziții pe yen. Grilele wr / z / kel / rsi pe 1h, 2h, 4h sunt acoperite; efectul de seară e acoperit pe 15 perechi FX; perechile (rel) sunt acoperite pe 12 combinații de cruci FX noi.
+
+## 2026-12-23 · f) Perechi pe crucile FX noi (GBPJPY, AUDJPY, EURCHF, AUD/NZD…)
+
+**Rezumat**
+- Cont demo: −2,93% de la start (967 €; ieri −4,0%). Închise de ieri: BTC inversat 1h +4,85% din preț (cea mai bună de până acum), US100 MR pb 1h +0,67% și −0,39%, US500 4h wr +0,20%, USDJPY 15m dimineața +0,08% (pe plus); US100 RSI2 1h −0,92%, US100 wr-28 1h −0,54% și −0,35% (pe minus). Deschise acum: GBPUSD Donchian inversat (long, din 14.12) și USDJPY MACD 4h (long, de azi).
+- Forward în laborator pentru cele 36 de strategii de pe demo: 25 de tranzacții închise, 15 pe plus (60%), +1,9% în total. Încă prea puțin pentru o concluzie (bilanțul pe 25.12).
+- **Cel mai important:** perechea GBPJPY / USDJPY pe 2h (adică, practic, lira față de dolar, tranzacționată prin GBPJPY) trece toate probele: placebo, z-score simplu de control, lumânări decalate, costuri triple. **Pusă pe demo.**
+- Pus pe demo: 1. Doar în laborator: 1. Scos: nimic.
+
+**Sănătate:** bucla rulează (stare la 5 minute), fără erori noi în log.
+
+**1. Grila de perechi (k='rel')** pe 12 combinații cu crucile descărcate pe 21–22.12 (AUDUSD/NZDUSD, EURJPY/GBPJPY, EURJPY/USDJPY, AUDJPY/CADJPY, EURCHF/GBPCHF, AUDUSD/EURUSD, GBPJPY/USDJPY, în ambele sensuri unde are sens), pe 1h, 2h și 4h: 4.320 de variante (n 20–150, prag 1,5–2,5, cu/fără trend, long sau long+short, cu/fără ADX ≤ 25). Au trecut 76 (1,8%, aproape de nivelul de noroc), dar concentrate în două grupuri: **GBPJPY față de USDJPY** (2h: 11 din 120 la n 20–100; 4h: 9) și **AUDJPY față de CADJPY** (1h: 11, 2h: 12, 4h: 4). AUD/NZD, EURCHF/GBPCHF, EURJPY/USDJPY: aproape nimic.
+
+**2. Placebo nou pentru perechi:** aceeași grilă, dar cu prețul de referință mutat în timp (6 decalaje), ca să dispară legătura dintre cele două piețe; ~7.200 de rulări.
+
+| Grup | Trec real | Placebo (cele 6 rulări) |
+|---|---|---|
+| GBPJPY / USDJPY 2h | 11 | 1, 0, 0, 1, 0, 0 |
+| GBPJPY / USDJPY 4h | 9 | 3, 4, 0, 2, 1, 1 |
+| AUDJPY / CADJPY 4h | 4 | 0, 0, 1, 1, 0, 0 |
+| AUDJPY / CADJPY 2h | 12 | 0, 5, 3, 0, 0, 4 |
+| AUDJPY / CADJPY 1h | 11 | 6, 1, 0, 1, 5, 6 |
+
+- Control: z-score simplu pe aceeași piață (fără pereche), aceeași grilă: GBPJPY 2h 1 din 240, GBPJPY 4h 1, GBPUSD 2h 2, GBPUSD 4h 4, AUDJPY 0. Deci perechea aduce informație reală.
+
+**3. Finaliste, pe 4 decalaje de lumânare și la costuri ×1 / ×3** (istoricul de 15m, din 2024):
+
+| Strategie | Trece la decalaje (costuri ×1) | Trece la decalaje (costuri ×3) | Decizie |
+|---|---|---|---|
+| **GBPJPY_2h_X_rel-USDJPY-50-2.5-0-0-24-5** (doar long) | 4 din 4 | 3 din 4 (a 4-a tot pe plus) | laborator și demo |
+| GBPJPY_2h_X_rel-USDJPY-100-2.5-0-1-24-5 (long și short) | 4 din 4 | 2 din 4 (toate pe plus) | doar laborator |
+| GBPJPY 2h n=20; GBPJPY 4h n=20 | 1 din 4 | 0–2 din 4 | respinse |
+| AUDJPY / CADJPY (1h, 2h, 4h) | 1–3 din 4 | 0–1 din 4 | respinse |
+
+**Strategia pusă pe demo:** long GBPJPY când raportul GBPJPY / USDJPY (practic GBPUSD) e la z-score < −2,5 pe 50 de lumânări de 2h (~4 zile); ieșire când revine la medie, stop 5 ATR, maxim 24 de lumânări.
+
+| | Primele 70% | Ultimele 30% |
+|---|---|---|
+| costuri normale (0,02%) | 49 tr., 78% pe plus, PF 2,66, +11,9%, cădere 2,6% | 23 tr., 61% pe plus, PF 2,42, +3,0%, cădere 1,2% |
+| costuri ×3 | 71% pe plus, PF 2,30 | 57% pe plus, PF 1,83 |
+
+- Pe plus în fiecare din cele 6 semestre din 2024 încoace, dar al doilea semestru din 2026 e slab (+0,4% din 12 tranzacții). Vecinii trec (n 20/50/75/100 la pragul 2,5). Motorul, pe ferestre cât vede bucla live, dă exact tranzacțiile din backtest (23 din 23).
+- Puncte slabe: doar ~24 de tranzacții pe an; e tot un pariu pe yen slab (ca USDJPY și EURJPY de pe demo); PF 2,4–2,7 nu trebuie așteptat în viitor. Dacă ținem cont că am încercat 36 de combinații piață/interval, rămâne totuși mult peste placebo (11 față de maxim 1).
+
+**Cod:** engine.py: piața GBPJPY în MK (cost 0,02%), cele 2 strategii în R, una în DEMO_IDS. capital_demo.py: GBPJPY permis, mărimea calculată prin USDJPY (ca la EURJPY). Limitele de risc sunt neschimbate. Pe demo sunt acum 37 de strategii.
+
+**Risc de noroc:** ~5.800 de variante noi azi (plus ~7.200 de rulări placebo); în total ~140.900 de la 11.12.
+
+**Propun (decide Bogdan):** dacă GBPJPY 2h confirmă la forward, aceeași idee (raport între două cruci cu yen) ar merita reluată pe AUDJPY / CADJPY după ce avem mai multe date; acum e la limita norocului.
 
 ## 2026-12-22 · b) Seara pe FX: 6 perechi noi + la ce oră vine de fapt câștigul
 
