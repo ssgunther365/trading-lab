@@ -5436,3 +5436,5 @@
 2026-12-23T01:46:59Z ok 7 evenimente, 0 alerte
 2026-12-23T01:52:01Z ok 0 evenimente, 0 alerte
 2026-12-23T01:57:01Z ok 0 evenimente, 0 alerte
+2026-12-23T02:02:01Z info: 🟠 SHORT **US100 · EMA 15m** la 23.12 03:45, preț ~27458.3, stop ~130.9 puncte
+2026-12-23T02:02:01Z ok 3 evenimente, 1 alerte
