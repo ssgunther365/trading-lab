@@ -5452,3 +5452,4 @@
 2026-12-23T03:02:20Z info: 🟢 DEMO US100 Bollinger %b 1h: am DESCHIS LONG US100, mărime 0.01 la ~27350.5, stop 26867.2 · risc 0.47% din cont · cont -3.36% de la start.
 2026-12-23T03:02:20Z ok 0 evenimente, 0 alerte
 2026-12-23T03:07:07Z ok 0 evenimente, 0 alerte
+2026-12-23T03:12:14Z ok 0 evenimente, 0 alerte
