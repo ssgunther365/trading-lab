@@ -5508,3 +5508,5 @@
 2026-12-23T07:31:17Z ok 4 evenimente, 0 alerte
 2026-12-23T07:36:17Z ok 1 evenimente, 0 alerte
 2026-12-23T07:41:19Z ok 0 evenimente, 0 alerte
+2026-12-23T07:46:18Z info: 🔴 ÎNCHIDE SHORT **US100 · EMA 15m** la 23.12 09:30 (semnal): -0.30%
+2026-12-23T07:46:18Z ok 7 evenimente, 1 alerte
