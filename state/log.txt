@@ -5431,3 +5431,4 @@
 2026-12-23T01:26:52Z ok 0 evenimente, 0 alerte
 2026-12-23T01:31:56Z info: 🔴 DEMO USDJPY z-score 15m: am ÎNCHIS LONG la ~161.665 (intrare 161.531) → +0.08% din preț.
 2026-12-23T01:31:56Z ok 1 evenimente, 0 alerte
+2026-12-23T01:36:58Z ok 0 evenimente, 0 alerte
