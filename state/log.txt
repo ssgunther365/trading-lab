@@ -5917,3 +5917,4 @@
 2026-12-24T16:01:45Z info: 🟠 DEMO EURUSD RSI2 4h: am DESCHIS SHORT EURUSD, mărime 900.0 la ~1.07026, stop 1.07589 · risc 0.48% din cont · cont -1.57% de la start.
 2026-12-24T16:01:45Z ok 5 evenimente, 0 alerte
 2026-12-24T16:06:40Z ok 0 evenimente, 0 alerte
+2026-12-24T16:11:44Z ok 0 evenimente, 0 alerte
