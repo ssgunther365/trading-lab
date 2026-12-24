@@ -5858,3 +5858,5 @@
 2026-12-24T11:46:42Z ok 0 evenimente, 0 alerte
 2026-12-24T11:51:38Z ok 0 evenimente, 0 alerte
 2026-12-24T11:56:40Z ok 0 evenimente, 0 alerte
+2026-12-24T12:01:43Z info: 🔴 DEMO GBPJPY pereche cu USDJPY 2h: am ÎNCHIS LONG la ~206.966 (intrare 206.252) → +0.35% din preț.
+2026-12-24T12:01:44Z ok 5 evenimente, 0 alerte
