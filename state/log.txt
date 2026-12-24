@@ -5910,3 +5910,6 @@
 2026-12-24T15:41:28Z ok 0 evenimente, 0 alerte
 2026-12-24T15:46:31Z info: 🔴 DEMO USDJPY z-score 15m: am ÎNCHIS LONG la ~161.952 (intrare 161.885) → +0.04% din preț.
 2026-12-24T15:46:32Z ok 0 evenimente, 0 alerte
+2026-12-24T15:51:43Z info: 🤖 Execuția automată pe DEMO e activă pentru US500 IBS 1d. Aștept primul semnal nou.
+2026-12-24T15:51:43Z info: 🤖 Execuția automată pe DEMO e activă pentru EURJPY IBS 1d. Aștept primul semnal nou.
+2026-12-24T15:51:43Z ok 0 evenimente, 0 alerte
