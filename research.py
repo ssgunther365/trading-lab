@@ -58,10 +58,7 @@ def hist_cap_file(epic, tf):
     with gzip.open(f, 'rt') as fh:
         B = [dict(t=int(x['t']), o=float(x['o']), h=float(x['h']), l=float(x['l']), c=float(x['c']), v=float(x['v'] or 1)) for x in csv.DictReader(fh)]
     if tf not in engine.GRP: return [b for b in B if b['t'] + TFSEC[tf] <= NOW]
-    g, n = {}, engine.GRP[tf]
-    for b in B: g.setdefault(b['t'] // n * n, []).append(b)
-    return [dict(t=k, o=a[0]['o'], h=max(x['h'] for x in a), l=min(x['l'] for x in a), c=a[-1]['c'], v=sum(x['v'] for x in a))
-            for k, a in sorted(g.items()) if k + n <= NOW]
+    return [b for b in engine.group_bars(B, tf) if b['t'] + TFSEC[tf] <= NOW]
 
 
 def history(m, tf):

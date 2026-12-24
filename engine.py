@@ -132,6 +132,15 @@ R = [
     ('GBPJPY', '2h', 'X', dict(k='rel', ref='USDJPY', n=50, th=2.5, tl=0, both=0, mb=24, sk=5)),
     # aceeasi idee, long si short, n=100: doar laborator (la costuri x3 trece doar la 2 din 4 decalaje).
     ('GBPJPY', '2h', 'X', dict(k='rel', ref='USDJPY', n=100, th=2.5, tl=0, both=1, mb=24, sk=5)),
+    # 24.12.2026: interval nou, ZILNIC (1d, ziua incepe la 22:00 UTC). IBS = unde s-a inchis ziua in intervalul ei (0 = la minim, 1 = la maxim).
+    # Cumpara dupa o zi inchisa aproape de minim, iese dupa o zi inchisa sus (IBS > 0,7). Grila: 14.400 de variante pe 15 piete;
+    # IBS: 116 treceri reale fata de 6-68 pe 12 rulari placebo (zile amestecate). Probat si cu inceputul zilei mutat (20-02 UTC) si la costuri x3.
+    ('US500', '1d', 'X', dict(k='ibs', th=20, tl=0, both=0, mb=10, sk=3)),        # demo: trece la 5 din 6 ore de inceput, placebo 0/12
+    ('EURJPY', '1d', 'X', dict(k='ibs', th=30, tl=200, both=1, mb=5, sk=3)),      # demo: long si short cu trendul; 5 din 6 ore, placebo 0/12
+    ('US500', '1d', 'X', dict(k='ibs', th=30, tl=0, both=0, mb=10, sk=3)),        # doar laborator (aceeasi idee, prag mai larg)
+    ('UK100', '1d', 'X', dict(k='ibs', th=30, tl=0, both=0, mb=10, sk=5)),        # doar laborator (placebo ~8%)
+    ('US30', '1d', 'X', dict(k='ibs', th=20, tl=0, both=0, mb=10, sk=3)),         # doar laborator (placebo ~17%, ~55% intrari comune cu US500)
+    ('EURUSD', '1d', 'X', dict(k='ibs', th=20, tl=0, both=1, mb=10, sk=3)),       # doar laborator (trece doar la 3 din 6 ore de inceput)
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -185,12 +194,35 @@ DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',   
             'EURJPY_15m_X_z-25-2.25-0-0-48-5-19-23',
             # 23.12.2026: GBPJPY 2h, pereche fata de USDJPY (piata noua)
             'GBPJPY_2h_X_rel-USDJPY-50-2.5-0-0-24-5',
+            # 24.12.2026: interval zilnic, IBS (US500 doar long; EURJPY long si short cu trendul)
+            'US500_1d_X_ibs-20-0-0-10-3',
+            'EURJPY_1d_X_ibs-30-200-1-5-3',
             ]
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
-CAP_RES = {'5m': 'MINUTE_5', '15m': 'MINUTE_15', '1h': 'HOUR', '2h': 'HOUR', '4h': 'HOUR'}   # 2h / 4h = lumanari de 1h grupate pe ore UTC
-GRP = {'2h': 7200, '4h': 14400}       # intervalele construite din lumanari de 1h (2h: din 19.12.2026, doar cu preturi Capital.com)
-TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '2h': 7200, '4h': 14400}
+CAP_RES = {'5m': 'MINUTE_5', '15m': 'MINUTE_15', '1h': 'HOUR', '2h': 'HOUR', '4h': 'HOUR', '1d': 'HOUR'}   # 2h / 4h / 1d = lumanari de 1h grupate
+GRP = {'2h': 7200, '4h': 14400, '1d': 86400}   # intervalele construite din lumanari de 1h (2h: din 19.12.2026; 1d: din 24.12.2026; doar cu preturi Capital.com)
+GOFF = {'1d': 7200}                    # 1d: ziua de tranzactionare incepe la 22:00 UTC (dupa inchiderea New York-ului)
+GMIN = {'1d': 4}                       # 1d: zilele cu mai putin de 4 ore de pret (sarbatori) sunt ignorate
+TFSEC = {'5m': 300, '15m': 900, '1h': 3600, '2h': 7200, '4h': 14400, '1d': 86400}
+
+
+def group_bars(B, tf):
+    """Grupeaza lumanari de 1h in lumanari de 2h / 4h / 1d."""
+    n, off, mn = GRP[tf], GOFF.get(tf, 0), GMIN.get(tf, 1)
+    g = {}
+    for b in B: g.setdefault((b['t'] + off) // n * n - off, []).append(b)
+    return [dict(t=k, o=a[0]['o'], h=max(x['h'] for x in a), l=min(x['l'] for x in a), c=a[-1]['c'], v=sum(x['v'] for x in a))
+            for k, a in sorted(g.items()) if len(a) >= mn]
+
+
+def hist_1h_file(epic):
+    """Istoricul de 1h descarcat (data/<EPIC>_1h.csv.gz), pentru intervalul 1d (are nevoie de >260 de zile)."""
+    import gzip, csv
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', f'{epic}_1h.csv.gz')
+    if not os.path.exists(f): return []
+    with gzip.open(f, 'rt') as fh:
+        return [dict(t=int(x['t']), o=float(x['o']), h=float(x['h']), l=float(x['l']), c=float(x['c']), v=float(x['v'] or 1)) for x in csv.DictReader(fh)]
 
 
 # ---------------- date ----------------
@@ -221,10 +253,9 @@ def fetch_cap(cap, epic, tf):
         B.append(dict(t=t, o=mid(p['openPrice']), h=mid(p['highPrice']), l=mid(p['lowPrice']), c=mid(p['closePrice']),
                       v=float(p.get('lastTradedVolume') or 1)))
     B = sorted({b['t']: b for b in B}.values(), key=lambda b: b['t'])
-    if tf in GRP:
-        g = {}
-        for b in B: g.setdefault(b['t'] // GRP[tf] * GRP[tf], []).append(b)
-        B = [dict(t=k, o=a[0]['o'], h=max(x['h'] for x in a), l=min(x['l'] for x in a), c=a[-1]['c'], v=sum(x['v'] for x in a)) for k, a in sorted(g.items())]
+    if tf == '1d' and B:                 # cele ~110 zile descarcate live sunt prea putine: adaugam in fata istoricul din data/
+        B = [b for b in hist_1h_file(epic) if b['t'] < B[0]['t']] + B
+    if tf in GRP: B = group_bars(B, tf)
     return [b for b in B if b['t'] + TFSEC[tf] <= NOW]
 
 
