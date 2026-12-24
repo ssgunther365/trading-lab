@@ -5788,3 +5788,4 @@
 2026-12-24T06:01:24Z info: 🟢 DEMO BTCC z-score inversat 1h (cu stop): am DESCHIS LONG BTCUSD, mărime 0.0039 la ~47638.9, stop 46324.7 · risc 0.49% din cont · cont -2.65% de la start.
 2026-12-24T06:01:24Z ok 0 evenimente, 0 alerte
 2026-12-24T06:06:23Z ok 0 evenimente, 0 alerte
+2026-12-24T06:11:20Z ok 0 evenimente, 0 alerte
