@@ -5987,3 +5987,5 @@
 2026-12-24T21:46:45Z ok 0 evenimente, 0 alerte
 2026-12-24T21:51:46Z ok 0 evenimente, 0 alerte
 2026-12-24T21:56:46Z ok 0 evenimente, 0 alerte
+2026-12-24T22:01:51Z DEMO open EURJPY_1d_X_ibs-30-200-1-5-3: piata inchisa, reincerc
+2026-12-24T22:01:51Z ok 0 evenimente, 0 alerte
