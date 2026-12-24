@@ -5899,3 +5899,4 @@
 2026-12-24T15:01:35Z info: ⏭️ DEMO EURUSD Keltner 1h: nu mai e loc sub plafonul de expunere 6x; sar peste semnal.
 2026-12-24T15:01:35Z info: ⏭️ DEMO EURUSD z-score 1h: nu mai e loc sub plafonul de expunere 6x; sar peste semnal.
 2026-12-24T15:01:35Z ok 1 evenimente, 0 alerte
+2026-12-24T15:06:30Z ok 0 evenimente, 0 alerte
