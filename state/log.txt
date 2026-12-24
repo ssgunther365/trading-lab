@@ -5903,3 +5903,4 @@
 2026-12-24T15:11:29Z info: ℹ️ DEMO BTCC z-score inversat 1h (cu stop): poziția LONG s-a închis pe Capital.com (stop/țintă atinse sau manual).
 2026-12-24T15:11:30Z ok 0 evenimente, 0 alerte
 2026-12-24T15:16:31Z ok 0 evenimente, 0 alerte
+2026-12-24T15:21:30Z ok 0 evenimente, 0 alerte
