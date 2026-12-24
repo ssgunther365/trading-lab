@@ -3,7 +3,60 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) Bilanțul forward (~25.12), cu 1h și 4h separat și cu cele 3 grupe de rezistență (3/3, 1–2/3, 0/3 decalaje). Apoi g) sentimentul clienților (state/sentiment.csv, pe la 01.01.2027). **De urmărit la fiecare tranzacție de seară pe demo (EURUSD 15m, EURJPY 15m): diferența dintre prețul de intrare pe demo și prețul din laborator** (vezi 22.12). De urmărit și GBPJPY 2h (nouă pe demo din 23.12): diferența de preț la intrare și suprapunerea cu celelalte poziții pe yen. Grilele wr / z / kel / rsi pe 1h, 2h, 4h sunt acoperite; efectul de seară e acoperit pe 15 perechi FX; perechile (rel) sunt acoperite pe 12 combinații de cruci FX noi.
+h) Bilanțul forward complet abia când strategiile au tranzacții (vezi 24.12: în 17 zile au venit doar 26 de tranzacții pe 37 de strategii; prima strategie ajunge la 30 cel mai devreme peste ~2 luni). Până atunci: bilanț pe grupe (US100 1h, EURUSD 1h, FX seara, yen), o dată pe săptămână. **De urmărit pe demo: cele 2 strategii zilnice noi (US500 și EURJPY, IBS 1d)** — intrarea vine la 22:00–22:05 UTC, exact la pauza de 5 minute a indicilor SUA; dacă vineri seara piața e închisă, semnalul se pierde pe demo (laboratorul îl ia luni). Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie, ~5–6 săptămâni de date). În continuare: diferența de preț la intrare la EURUSD 15m / EURJPY 15m seara și GBPJPY 2h. Idee următoare: IBS zilnic + filtrul de volatilitate / ADX; IBS pe 4h.
+
+## 2026-12-24 · Interval nou: ZILNIC (1d) + primul bilanț forward + o privire la sentiment
+
+**Rezumat**
+- Cont demo: ~−1,6% de la start (~984 €; ieri −2,93%). Închise de ieri: GBPJPY 2h +0,35%, BTC inversat 1h +4,1% (ținta atinsă pe Capital.com; procentul din registru e aproximat cu prețul de la verificare, ținta reală era la ~+3,7%), USDJPY 15m +0,04% — toate pe plus. Deschise: GBPUSD Donchian inversat (long, din 14.12), USDJPY MACD 4h (long), USDJPY z inversat 4h (long).
+- **Cel mai important:** am testat pentru prima dată lumânări de o zi. Familia **IBS** („cumpără după o zi închisă aproape de minim, ieși după o zi închisă sus”) trece clar peste noroc: 116 treceri reale față de 6–68 (mediană ~20) în 12 rulări placebo. Merge pe US500, EURJPY, EURUSD, UK100, GBPJPY. Restul familiilor zilnice (Williams %R, z-score, Keltner, scăderi la rând) nu se deosebesc de noroc.
+- Pus pe demo: 2 (US500 1d IBS, EURJPY 1d IBS). Doar în laborator: 4. Scos: nimic. Pe demo sunt acum 39 de strategii.
+
+**Sănătate:** bucla rulează (stare la 5 minute), fără erori noi. Erori găsite și reparate în capital_demo.py: când un ordin de deschidere era refuzat pentru că piața era în pauză (indicii SUA sunt închiși 22:00–22:05 UTC), semnalul se pierdea definitiv. Acum se reîncearcă la rularea următoare, cât semnalul are sub 10 minute. Limitele de risc sunt neschimbate.
+
+**1. Bilanț forward (preliminar, cu o zi înainte de 25.12):** strategiile de pe demo au în laborator 26 de tranzacții închise în ~17 zile, 16 pe plus (62%), +2,2% în total (sumă de procente, levier 1:1). După frecvența din backtest ne-am fi așteptat la ~40 de tranzacții și ~+5%; diferența e în limitele întâmplării (luna decembrie e liniștită). Cele mai multe strategii au 0–3 tranzacții, **niciuna nu se apropie de cele 30 cerute**: nu se poate respinge sau confirma nimic încă. Cele mai bune: BTC inversat (+4,7%), US100 MR pb (+0,9%), EURUSD 4h RSI2 (+0,4%); cele mai slabe: US500 4h RSI2 (−2,2%, o singură tranzacție, stop), UK100 z-40 (−1,5%, 2 tranzacții).
+
+**2. Grila zilnică** (ziua de tranzacționare = 22:00–22:00 UTC, construită din istoricul de 1h, ~795 de zile din nov. 2023): 15 piețe × 960 de variante = **14.400** (Williams %R, z-score, Keltner, IBS, scăderi la rând; cu/fără trend 50/100/200 de zile; long sau long+short; durată max. 5/10 zile; stop 3/5 ATR). Plus 12 rulări placebo pe zile amestecate (172.800 de rulări).
+
+| Familie | Trec real | Trec placebo (12 rulări) |
+|---|---|---|
+| IBS | **116** | 6–68 (mediană ~20) |
+| Williams %R | 108 | 23–205 (adică noroc) |
+| scăderi la rând | 28 | 4–51 |
+| z-score / Keltner | 2 / 2 | 0–21 |
+
+| IBS pe piață | Trec real (din 96) | Placebo, cea mai mare rulare | Rulări placebo ≥ real |
+|---|---|---|---|
+| EURUSD | 21 | 4 | 0 din 12 |
+| US500 | 20 | 4 | 0 din 12 |
+| EURJPY | 17 | 5 | 0 din 12 |
+| UK100 | 15 | 21 | 1 din 12 |
+| GBPJPY | 13 | 8 | 0 din 12 |
+| US100 | 11 | 6 | 0 din 12 |
+| US30 | 6 | 13 | 2 din 12 |
+
+**3. Probe pentru IBS:** începutul zilei mutat la 20, 21, 22, 23, 00 și 02 UTC (ca proba cu lumânări decalate); costuri ×2 și ×3; profit pe semestre; motorul pe ferestre cât vede bucla live (aceleași tranzacții ca în backtest: 21 din 21 la US500, 23 din 23 la EURJPY).
+
+| Strategie | Primele 70% | Ultimele 30% | Ore de început la care trece | Decizie |
+|---|---|---|---|---|
+| **US500_1d_X_ibs-20-0-0-10-3** (doar long: IBS < 0,2) | 63 tr., 76% pe plus, PF 2,10, +26,3%, cădere 8,4% | 32 tr., 69% pe plus, PF 1,75, +8,6%, cădere 5,3% | 5 din 6 (la toate pe plus) | laborator și demo |
+| **EURJPY_1d_X_ibs-30-200-1-5-3** (long și short, cu trendul de 200 de zile) | 53 tr., 62% pe plus, PF 1,59, +6,5%, cădere 2,8% | 35 tr., 80% pe plus, PF 2,76, +6,6%, cădere 1,2% | 5 din 6 (la toate pe plus) | laborator și demo |
+| US500_1d_X_ibs-30-0-0-10-3 | 89 tr., 76%, PF 2,49 | 39 tr., 72%, PF 1,72 | 4 din 6 | doar laborator (85% aceleași intrări ca cea de pe demo) |
+| UK100_1d_X_ibs-30-0-0-10-5 | 93 tr., 68%, PF 1,54 | 39 tr., 74%, PF 1,82 | 6 din 6 | doar laborator (placebo ~8%) |
+| US30_1d_X_ibs-20-0-0-10-3 | 68 tr., 75%, PF 1,67 | 31 tr., 71%, PF 2,03 | 4 din 6 | doar laborator (placebo ~17%) |
+| EURUSD_1d_X_ibs-20-0-1-10-3 | 102 tr., 66%, PF 1,63 | 47 tr., 60%, PF 1,23 | 3 din 6 | doar laborator |
+
+- Ambele de pe demo trec și la costuri triple (US500: PF 1,90 / 1,55; EURJPY: PF 1,42 / 2,40). Platou: la US500 trec 6 vecini (prag 20/30, durată 5/10, stop 3/5); la EURJPY 8 vecini (prag 20/30, durată 5/10, stop 3/5).
+- **Puncte slabe:** US500 a câștigat mai ales în 2025 (H1 +13,5%, cu căderea din aprilie), în 2024 doar +2,7% și în a doua jumătate din 2026 −1,3%. EURJPY e tot un pariu legat de yen (ca USDJPY, GBPJPY, EURJPY 15m). Puține tranzacții: ~2 pe lună fiecare. **PF 2–2,8 nu trebuie așteptat în viitor.** Intrările US500 zilnice cad în aceleași zile cu IBS-ul de pe US100 în ~70% din cazuri și cu cel de pe UK100 în ~40%, deci am pus pe demo un singur indice.
+- Pe demo: semnalul apare la 22:00 UTC (închiderea zilei), ordinul pleacă la 22:01–22:06. Vinerea seara piața se închide pentru weekend, deci semnalele de vineri se pierd pe demo (în laborator intră duminică seara).
+
+**4. Sentimentul clienților (preliminar):** 17 zile de date, câte o valoare pe oră pentru 12 piețe. Legătura dintre „mai mulți clienți long decât de obicei” și mișcarea din următoarele 4 / 24 de ore e mică și de semn diferit pe piețe (indici: ușor invers, −0,1…−0,2; aur, argint, BTC: ușor în același sens, +0,2…+0,3). Cu 17 zile, asta înseamnă practic ~17 observații independente: nimic de concluzionat. Reluăm la mijlocul lui ianuarie.
+
+**Cod:** engine.py: intervalul 1d (lumânări de 1h grupate pe zile care încep la 22:00 UTC; zilele cu sub 4 ore de preț sunt ignorate; bucla adaugă în fața celor ~110 zile descărcate live istoricul din data/, ca să aibă media de 200 de zile), 6 strategii în R, 2 în DEMO_IDS. research.py: aceeași grupare. capital_demo.py: 1d în TFSEC + reîncercarea la piață închisă. Gruparea pe 2h / 4h a rămas identică (verificat pe backtest).
+
+**Risc de noroc:** ~14.400 de variante noi azi (plus ~172.800 de rulări placebo și ~5.800 de rulări cu ora de început mutată); în total ~155.300 de la 11.12.
+
+**Propun (decide Bogdan):** dacă IBS zilnic confirmă la forward, să extindem pe UK100 și GBPJPY (acum doar în laborator / netestate pe demo) și să încercăm IBS pe 4h.
 
 ## 2026-12-23 · f) Perechi pe crucile FX noi (GBPJPY, AUDJPY, EURCHF, AUD/NZD…)
 
