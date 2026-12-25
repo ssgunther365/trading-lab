@@ -3,7 +3,46 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) Bilanțul forward complet abia când strategiile au tranzacții (vezi 24.12: în 17 zile au venit doar 26 de tranzacții pe 37 de strategii; prima strategie ajunge la 30 cel mai devreme peste ~2 luni). Până atunci: bilanț pe grupe (US100 1h, EURUSD 1h, FX seara, yen), o dată pe săptămână. **De urmărit pe demo: cele 2 strategii zilnice noi (US500 și EURJPY, IBS 1d)** — intrarea vine la 22:00–22:05 UTC, exact la pauza de 5 minute a indicilor SUA; dacă vineri seara piața e închisă, semnalul se pierde pe demo (laboratorul îl ia luni). Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie, ~5–6 săptămâni de date). În continuare: diferența de preț la intrare la EURUSD 15m / EURJPY 15m seara și GBPJPY 2h. Idee următoare: IBS zilnic + filtrul de volatilitate / ADX; IBS pe 4h.
+h) Bilanțul forward complet abia când strategiile au tranzacții (la 25.12: 28 de tranzacții în laborator pe cele 39 de strategii de pe demo; niciuna aproape de 30). Bilanț pe grupe o dată pe săptămână (următorul ~01.01). **De urmărit pe demo: cele 2 strategii zilnice IBS (US500, EURJPY)** — prima intrare reală, și dacă semnalul de la 22:00 UTC prinde piața deschisă. Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). În continuare: diferența de preț la intrare la EURUSD 15m / EURJPY 15m seara și GBPJPY 2h. Idei următoare: IBS zilnic pe crucile FX care nu sunt încă în laborator (EURCHF, AUDNZD, GBPCHF – ar trebui adăugate în MK), și „2 zile la rând cu IBS mic” pe zilnic. **IBS pe 1h/2h/4h e închis (vezi 25.12).**
+
+## 2026-12-25 · IBS pe 1h/2h/4h + filtre ADX/volatilitate pentru IBS zilnic
+
+**Rezumat**
+- Cont demo: −1,66% de la start (~983 €; ieri ~−1,6%). Crăciun: indicii și FX-ul sunt practic închise, **nicio tranzacție închisă de ieri**. Deschise: EURUSD 4h RSI2 (short, din 24.12), GBPUSD Donchian inversat (long, din 14.12), USDJPY MACD 4h (long, din 23.12), USDJPY z inversat 4h (long, din 23.12).
+- **Bilanț forward la 25.12** (data planificată): în laborator, strategiile de pe demo au 28 de tranzacții închise din 07.12, 18 pe plus (64%), +5,75% în total (sumă de procente, levier 1:1). Dar **+8,2% vin din 2 tranzacții BTC inversat**; fără ele, restul de 26 fac −2,5% (cele mai mari minusuri: US500 4h RSI2 −2,2% dintr-o singură tranzacție, UK100 z-40 −1,5%). Nicio strategie nu are mai mult de 4 tranzacții, deci nu se poate respinge sau confirma nimic. Pe demo nu s-a schimbat nimic.
+- Cercetare: **IBS pe lumânări de 1h / 2h / 4h nu merge deloc** (o singură trecere din 9.720, sub nivelul de noroc). **Filtrele ADX / volatilitate nu îmbunătățesc consecvent IBS-ul zilnic.** Nimic nou pus pe demo.
+
+**Sănătate:** bucla rulează (stare la 5 minute, ultimul commit „stare” la 15:16 UTC), fără erori în log.
+
+**1. IBS pe 1h, 2h, 4h** (aceeași regulă ca pe zilnic: cumperi după o lumânare închisă aproape de minim, ieși după una închisă sus). 15 piețe × 3 intervale × 216 variante (prag 10/20/30; trend 0/100/200; long sau long+short; durată max. 6/12/24 lumânări; stop 3/5 ATR; cu/fără ADX ≤ 25) = **9.720 de variante**. Placebo: aceleași variante, dar cu valorile IBS amestecate în timp (3 rulări pe 4h și 2h, 1 pe 1h; 22.680 de rulări).
+
+| Interval | Trec real | Trec placebo |
+|---|---|---|
+| 4h | 1 din 3.240 (BTC, PF 1,34 / 1,24) | 45 din 9.720 |
+| 2h | 0 din 3.240 | 2 din 9.720 |
+| 1h | 0 din 3.240 | 0 din 3.240 |
+
+- Concluzie: pe intervale scurte, IBS nu are nicio informație (la fel ca restul strategiilor sub 1h pe indici). Efectul există doar pe zilnic. Nu mai reluăm.
+
+**2. Filtre pentru IBS zilnic** – 15 piețe × 32 de variante de bază × 6 filtre (fără; ADX ≤ 25; ADX ≤ 30; ADX ≥ 20; volatilitate ≥ 0,75 sau ≥ 0,9 din media, ca la 10.12) = **2.880 de variante**. Fiecare variantă filtrată comparată cu aceeași variantă fără filtru:
+
+| Filtru | Trec (din 480) | Mai bun și în primele 70%, și în ultimele 30% |
+|---|---|---|
+| fără filtru | 71 | – |
+| ADX ≤ 25 | 36 | 19% |
+| ADX ≤ 30 | 65 | 23% |
+| ADX ≥ 20 | 34 | 19% |
+| volatilitate ≥ 0,75 | 55 | 26% |
+| volatilitate ≥ 0,9 | 32 | 21% |
+
+- Niciun filtru nu e mai bun consecvent; toate taie tranzacții. Pe cele 2 de pe demo, filtrul de volatilitate 0,75 ajută puțin (US500: PF 2,10 / 1,75 → 2,65 / 2,01, dar 72 de tranzacții în loc de 95; EURJPY: PF 1,59 / 2,87 → 1,67 / 3,28), însă pe ansamblu e la nivel de întâmplare. **Strategiile rămân neschimbate.**
+- Confirmare: IBS zilnic trece doar pe US500, US100, UK100, EURJPY, GBPJPY, EURUSD, DAX, US30; pe aur, argint, petrol, GBPUSD, USDJPY, AUDUSD și BTC, zero.
+
+**Adăugat în laborator:** nimic. Pe demo: nimic. Scos: nimic. Cod neschimbat.
+
+**Risc de noroc:** ~12.600 de variante noi azi (plus ~22.700 de rulări placebo); în total ~167.900 de la 11.12.
+
+**Propun (decide Bogdan):** nimic nou. Rămâne propunerea de ieri: dacă IBS zilnic confirmă la forward, extindere pe UK100 și GBPJPY.
 
 ## 2026-12-24 · Interval nou: ZILNIC (1d) + primul bilanț forward + o privire la sentiment
 
