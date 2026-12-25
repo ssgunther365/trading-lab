@@ -6096,3 +6096,7 @@
 2026-12-25T06:52:17Z ok 0 evenimente, 0 alerte
 2026-12-25T06:57:11Z ok 0 evenimente, 0 alerte
 2026-12-25T07:02:13Z ok 0 evenimente, 0 alerte
+2026-12-25T07:07:04Z EROARE date: EURJPY_1d: IncompleteRead(28127 bytes read)
+2026-12-25T07:07:06Z ok 0 evenimente, 0 alerte, erori: 1
+2026-12-25T07:12:15Z ok 0 evenimente, 0 alerte
+2026-12-25T07:17:13Z ok 0 evenimente, 0 alerte
