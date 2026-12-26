@@ -3,7 +3,52 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) Bilanțul forward complet abia când strategiile au tranzacții (la 25.12: 28 de tranzacții în laborator pe cele 39 de strategii de pe demo; niciuna aproape de 30). Bilanț pe grupe o dată pe săptămână (următorul ~01.01). **De urmărit pe demo: cele 2 strategii zilnice IBS (US500, EURJPY)** — prima intrare reală, și dacă semnalul de la 22:00 UTC prinde piața deschisă. Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). În continuare: diferența de preț la intrare la EURUSD 15m / EURJPY 15m seara și GBPJPY 2h. Idei următoare: IBS zilnic pe crucile FX care nu sunt încă în laborator (EURCHF, AUDNZD, GBPCHF – ar trebui adăugate în MK), și „2 zile la rând cu IBS mic” pe zilnic. **IBS pe 1h/2h/4h e închis (vezi 25.12).**
+h) Bilanț forward pe grupe ~01.01 (la 26.12: tot 28 de tranzacții în laborator pe strategiile de pe demo; sărbătorile țin piața liniștită). **De urmărit pe demo: cele 3 strategii zilnice (US500 IBS, EURJPY IBS, GBPUSD IBS pe 2 zile)** — prima intrare reală la 22:00 UTC. Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). În continuare: diferența de preț la intrare la EURUSD 15m / EURJPY 15m seara și GBPJPY 2h. Idei: IBS pe 2 zile cu ieșire diferită (închidere peste maximul zilei anterioare); „IBS pe 3 zile”. **IBS pe 1h/2h/4h e închis (25.12); IBS zilnic pe crucile FX noi nu se deosebește de noroc (26.12), excepție GBPCHF care pică la costuri triple.**
+
+## 2026-12-26 · IBS zilnic pe crucile FX noi + „2 zile la rând cu IBS mic” (ibs2)
+
+**Rezumat**
+- Cont demo: −1,65% de la start (~983 €), neschimbat de ieri. **Nicio tranzacție închisă** (sărbători). Deschise: EURUSD 4h RSI2 (short), GBPUSD Donchian inversat (long, din 14.12), USDJPY MACD 4h (long), USDJPY z inversat 4h (long).
+- Cercetare: **3.168 de variante noi** (+38.000 de rulări placebo). IBS zilnic pe 9 cruci FX noi: la nivel de noroc. **„Două zile la rând cu IBS mic/mare” (ibs2): trece clar peste noroc, dar doar pe FX** (GBPUSD, EURUSD, USDCHF, EURJPY).
+- Pus pe demo: 1 (**GBPUSD 1d ibs2**, long și short). Doar în laborator: 1 (EURUSD 1d ibs2). Scos: nimic. Pe demo sunt acum 40 de strategii.
+
+**Sănătate:** bucla rulează (stare la 5 minute), fără erori noi; doar două întreruperi scurte la descărcarea prețurilor (25.12 și 26.12, „IncompleteRead”), reluate singure. Observație: semnalul EURJPY IBS din 24.12, 22:01 UTC, nu s-a putut executa (piața închisă de Ajun, reîncercat de 2 ori până la expirare) — normal pentru sărbătoare.
+
+**1. IBS zilnic pe crucile FX care nu erau testate** (EURCHF, AUDNZD, GBPCHF, EURGBP, USDCAD, USDCHF, NZDUSD, AUDJPY, CADJPY; aceeași grilă de 96 ca pe 24.12) = **864 de variante**, plus 12 rulări placebo (IBS amestecat în timp).
+- Real 16 treceri; placebo 0–20 (mediană ~8). Pe ansamblu: **noroc**. Doar GBPCHF iese în evidență (14 față de 0 în toate 12 placebo), dar **pică la costuri triple** și la 4 din 6 ore de început a zilei; CADJPY la fel. Nu se adaugă.
+
+**2. „Două zile la rând” (k='ibs2'):** long după 2 zile la rând închise în partea de jos a zilei (IBS < 0,3 sau < 0,2), short după 2 zile închise sus; ieșire după o zi închisă sus (IBS > 0,7), respectiv jos. 24 de piețe × 96 = **2.304 variante**, plus 12 rulări placebo.
+
+| | Trec real | Placebo (12 rulări) |
+|---|---|---|
+| Toate 24 de piețele | **31** | 0–11 (mediană 4) |
+| GBPUSD | 12 | max 8, mediană 0 |
+| EURUSD | 10 | max 4 |
+| USDCHF | 5 | max 2 |
+| EURJPY | 4 | max 2 |
+| Indici, aur, argint, petrol, BTC, restul FX | 0 | – |
+
+- Ciudat dar consecvent: pe indici, ibs2 nu trece nicăieri (acolo merge IBS de o zi), iar pe GBPUSD merge ibs2, deși IBS de o zi nu trecea.
+
+**3. Probe pe finaliste** (ora de început a zilei 20 / 21 / 22 / 23 / 00 / 02 UTC; costuri ×3; pe semestre):
+
+| Strategie | Primele 70% | Ultimele 30% | Ore de început la care trece | Costuri ×3 | Decizie |
+|---|---|---|---|---|---|
+| **GBPUSD_1d_X_ibs2-30-0-1-10-5** (long și short) | 77 tr., 69% pe plus, PF 2,08, +14,0%, cădere 2,4% | 33 tr., 67% pe plus, PF 2,83, +6,3%, cădere 1,8% | 5 din 6 | trece (PF 1,85 / 2,40) | laborator și demo |
+| EURUSD_1d_X_ibs2-30-0-1-5-5 (long și short) | 68 tr., 68%, PF 1,75, +9,8% | 32 tr., 69%, PF 2,18, +4,1% | 5 din 6 | trece (1,62 / 1,94) | doar laborator (~50% aceleași zile cu GBPUSD) |
+| EURJPY ibs2-30-0-1-5-3 | PF 1,43 | PF 3,26 | 4 din 6 | trece | nu (seamănă cu EURJPY IBS de pe demo; prea dependent de ultimele 30%) |
+| USDCHF ibs2-30-0-1-10-3 | PF 1,65 | PF 1,22 | 5 din 6 | pică | nu (USDCHF nu e nici în laborator) |
+| GBPCHF IBS (2 variante), CADJPY IBS | PF 1,35–1,63 | PF 1,23–1,88 | 3–5 din 6 | pică | nu |
+
+- GBPUSD pe semestre: +1,8 / +2,9 / −0,5 / **+8,8** (2025 H1, scăderea dolarului) / +1,0 / +4,6 / +1,7 (%). Pe plus în 6 din 7. Vecinii trec (prag 20 și 30; doar long sau long+short; durată 5/10; stop 3/5). Partea de short aduce mai puțin decât cea de long, dar e pe plus.
+- Puncte slabe: **ora de început 02 UTC pică la toate FX** (ziua tăiată în mijlocul sesiunii asiatice); ~2–3 tranzacții pe lună; o mare parte din câștig vine din 2025 H1. **PF 2–2,8 nu trebuie așteptat în viitor.** Intrările GBPUSD cad în aceeași zi cu US500 IBS în ~15% din cazuri și cu EURJPY IBS în ~12%.
+- Motorul pe calea live (istoricul din data/ + prețuri Capital.com, grupate pe zile de la 22:00 UTC) dă exact tranzacțiile din backtest (110 din 110).
+
+**Cod:** engine.py: familie nouă `ibs2` în x_signal / x_exit; 2 strategii în R, 1 în DEMO_IDS. capital_demo.py neschimbat (GBPUSD era deja permis, 1d era deja suportat). Limitele de risc neschimbate.
+
+**Risc de noroc:** ~3.170 de variante noi azi (plus ~38.000 de rulări placebo și ~70 de probe); în total ~171.100 de la 11.12.
+
+**Propun (decide Bogdan):** nimic nou de decis. Dacă strategiile zilnice confirmă la forward, ibs2 pe USDCHF (piață nouă) merită reluat cu mai multe date.
 
 ## 2026-12-25 · IBS pe 1h/2h/4h + filtre ADX/volatilitate pentru IBS zilnic
 
