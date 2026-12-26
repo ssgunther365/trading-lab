@@ -6365,3 +6365,7 @@
 2026-12-26T05:51:46Z ok 0 evenimente, 0 alerte
 2026-12-26T05:56:51Z ok 0 evenimente, 0 alerte
 2026-12-26T06:01:49Z ok 0 evenimente, 0 alerte
+2026-12-26T06:06:51Z ok 0 evenimente, 0 alerte
+2026-12-26T06:11:47Z ok 0 evenimente, 0 alerte
+2026-12-26T06:16:46Z EROARE date: EURJPY_15m: IncompleteRead(142721 bytes read); US500_1d: IncompleteRead(7647 bytes read)
+2026-12-26T06:16:47Z ok 0 evenimente, 0 alerte, erori: 2
