@@ -6759,3 +6759,5 @@
 2026-12-27T15:22:06Z ok 0 evenimente, 0 alerte
 2026-12-27T15:27:06Z ok 0 evenimente, 0 alerte
 2026-12-27T15:32:04Z ok 0 evenimente, 0 alerte
+2026-12-27T15:37:06Z info: 🤖 Execuția automată pe DEMO e activă pentru UK100 ibsh 1d. Aștept primul semnal nou.
+2026-12-27T15:37:06Z ok 0 evenimente, 0 alerte
