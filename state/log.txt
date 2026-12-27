@@ -6843,3 +6843,4 @@
 2026-12-27T22:11:56Z ok 0 evenimente, 0 alerte
 2026-12-27T22:17:00Z info: 🟢 DEMO EURJPY z-score 15m seara: am DESCHIS LONG EURJPY, mărime 2300.0 la ~173.168, stop 172.845 · risc 0.5% din cont · cont -1.58% de la start.
 2026-12-27T22:17:00Z ok 0 evenimente, 0 alerte
+2026-12-27T22:21:54Z ok 0 evenimente, 0 alerte
