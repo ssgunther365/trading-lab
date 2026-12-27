@@ -6825,3 +6825,5 @@
 2026-12-27T20:46:55Z ok 0 evenimente, 0 alerte
 2026-12-27T20:51:53Z ok 0 evenimente, 0 alerte
 2026-12-27T20:56:55Z ok 0 evenimente, 0 alerte
+2026-12-27T21:01:57Z info: 🔴 DEMO BTCC z-score inversat 1h (cu stop): am ÎNCHIS LONG la ~49763.6 (intrare 49568.8) → +0.39% din preț.
+2026-12-27T21:01:58Z ok 0 evenimente, 0 alerte
