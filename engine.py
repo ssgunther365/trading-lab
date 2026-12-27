@@ -145,6 +145,10 @@ R = [
     # Grila: 2.304 variante pe 24 de piete; 31 de treceri reale fata de mediana 4 in 12 rulari placebo; merge doar pe FX (GBPUSD, EURUSD, USDCHF, EURJPY).
     ('GBPUSD', '1d', 'X', dict(k='ibs2', th=30, tl=0, both=1, mb=10, sk=5)),     # demo: trece la 5 din 6 ore de inceput si la costuri x3
     ('EURUSD', '1d', 'X', dict(k='ibs2', th=30, tl=0, both=1, mb=5, sk=5)),      # doar laborator (~50% aceleasi zile ca GBPUSD)
+    # 27.12.2026: IBS zilnic cu iesire la inchidere peste maximul zilei anterioare (ibsh) si IBS pe 3 zile la rand (ibs3)
+    ('UK100', '1d', 'X', dict(k='ibsh', th=20, tl=0, both=0, mb=5, sk=5)),       # demo: placebo 0/12 pe UK100, 5 din 6 ore de inceput, costuri x3, toate semestrele pe plus
+    ('US500', '1d', 'X', dict(k='ibs3', th=50, tl=0, both=1, mb=5, sk=5)),       # doar laborator (4 din 6 ore; castigul mai ales din 2025 H1)
+    ('US100', '1d', 'X', dict(k='ibs3', th=50, tl=0, both=1, mb=5, sk=3)),       # doar laborator (3 din 6 ore; cadere 12% in ultimele 30%)
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -203,6 +207,8 @@ DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',   
             'EURJPY_1d_X_ibs-30-200-1-5-3',
             # 26.12.2026: IBS zilnic pe 2 zile la rand, GBPUSD long si short
             'GBPUSD_1d_X_ibs2-30-0-1-10-5',
+            # 27.12.2026: UK100 zilnic, IBS cu iesire peste maximul zilei anterioare (doar long)
+            'UK100_1d_X_ibsh-20-0-0-5-5',
             ]
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
@@ -501,6 +507,12 @@ def x_signal(st, I, i):
     elif k == 'ibs2':                       # 26.12.2026: doua lumanari la rand cu IBS mic (sau mare, pentru short)
         b = x_ind(I, 'ibs'); th = p['th'] / 100
         d = 1 if up_ok and b[i] < th and b[i - 1] < th else -1 if dn_ok and b[i] > 1 - th and b[i - 1] > 1 - th else 0
+    elif k == 'ibsh':                       # 27.12.2026: intrare ca IBS; iesire cand inchide peste maximul lumanarii anterioare (x_exit)
+        b = x_ind(I, 'ibs')[i]; th = p['th'] / 100
+        d = 1 if up_ok and b < th else -1 if dn_ok and b > 1 - th else 0
+    elif k == 'ibs3':                       # 27.12.2026: trei lumanari la rand cu IBS mic (sau mare, pentru short)
+        b = x_ind(I, 'ibs'); th = p['th'] / 100
+        d = 1 if up_ok and max(b[i], b[i - 1], b[i - 2]) < th else -1 if dn_ok and min(b[i], b[i - 1], b[i - 2]) > 1 - th else 0
     elif k == 'dn':
         n = p['n']; dn_run = all(C[i - j] < C[i - j - 1] for j in range(n)); up_run = all(C[i - j] > C[i - j - 1] for j in range(n))
         d = 1 if up_ok and dn_run else -1 if dn_ok and up_run else 0
@@ -550,7 +562,8 @@ def x_signal(st, I, i):
 def x_exit(st, I, k, pos):
     p, C, d = st['p'], I.C, pos.get('odir', pos['dir']); kind = p['k']
     if kind == 'wr': w = x_ind(I, 'wr', p['n'])[k]; return (not nan(w)) and (w > -50 if d == 1 else w < -50)
-    if kind in ('ibs', 'ibs2'): b = x_ind(I, 'ibs')[k]; return b > 0.7 if d == 1 else b < 0.3
+    if kind == 'ibsh': return C[k] > I.H[k - 1] if d == 1 else C[k] < I.L[k - 1]
+    if kind in ('ibs', 'ibs2', 'ibs3'): b = x_ind(I, 'ibs')[k]; return b > 0.7 if d == 1 else b < 0.3
     if kind == 'dn': return C[k] > C[k - 1] if d == 1 else C[k] < C[k - 1]
     if kind == 'z': z = x_ind(I, 'z', p['n'])[k]; return (not nan(z)) and (z > 0 if d == 1 else z < 0)
     if kind == 'kel': e = I.ema(p['n'])[k]; return C[k] > e if d == 1 else C[k] < e

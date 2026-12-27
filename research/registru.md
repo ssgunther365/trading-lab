@@ -3,7 +3,49 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) Bilanț forward pe grupe ~01.01 (la 26.12: tot 28 de tranzacții în laborator pe strategiile de pe demo; sărbătorile țin piața liniștită). **De urmărit pe demo: cele 3 strategii zilnice (US500 IBS, EURJPY IBS, GBPUSD IBS pe 2 zile)** — prima intrare reală la 22:00 UTC. Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). În continuare: diferența de preț la intrare la EURUSD 15m / EURJPY 15m seara și GBPJPY 2h. Idei: IBS pe 2 zile cu ieșire diferită (închidere peste maximul zilei anterioare); „IBS pe 3 zile”. **IBS pe 1h/2h/4h e închis (25.12); IBS zilnic pe crucile FX noi nu se deosebește de noroc (26.12), excepție GBPCHF care pică la costuri triple.**
+h) Bilanț forward pe grupe ~01.01 (sărbătorile țin piața liniștită; la 27.12 nicio tranzacție nouă închisă pe demo din 24.12). **De urmărit pe demo: cele 4 strategii zilnice (US500 IBS, EURJPY IBS, GBPUSD ibs2, UK100 ibsh nou)** — intrările vin la 22:00 UTC. Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). În continuare: diferența de preț la intrare la EURUSD 15m / EURJPY 15m seara și GBPJPY 2h. Idei: ieșirea „peste maximul zilei anterioare” pe ibs2 / ibs3; ibs3 pe GBPUSD/EURUSD dacă ibs2 confirmă. **IBS pe 1h/2h/4h e închis (25.12); IBS zilnic pe crucile FX noi nu se deosebește de noroc (26.12); ieșirea ibsh merge doar pe UK100 (27.12).**
+
+## 2026-12-27 · IBS zilnic: ieșire „peste maximul zilei anterioare” (ibsh) și „3 zile la rând” (ibs3)
+
+**Rezumat**
+- Cont demo: −1,65% de la start (~983,5 €), cu pozițiile deschise −1,51%. **Nicio tranzacție închisă din 24.12** (sărbători, weekend). Deschise: EURUSD 4h RSI2 (short, din 24.12), GBPUSD Donchian inversat (long, din 14.12), USDJPY MACD 4h și USDJPY z inversat 4h (long, din 23.12), BTC z inversat 1h (long, deschis azi la 08:01 UTC).
+- Cercetare: **3.456 de variante noi** (+41.472 de rulări placebo). **„3 zile la rând cu IBS mic/mare” (ibs3) trece clar peste noroc** (27 de treceri reale față de mediana ~1 la placebo), dar câștigul vine mult din 2025 H1. **Ieșirea „închidere peste maximul zilei anterioare” (ibsh) e la nivel de noroc pe ansamblu, cu o excepție clară: UK100.**
+- Pus pe demo: 1 (**UK100 1d ibsh**, doar long). Doar în laborator: 2 (US500 și US100 ibs3). Scos: nimic. Pe demo sunt acum 41 de strategii.
+
+**Sănătate:** bucla rulează (stare la 5 minute, ultimul commit „stare” la 15:27 UTC), fără erori noi în log de pe 26.12.
+
+**1. Grila:** 24 de piețe (indici, metale, petrol, BTC, 14 perechi FX) pe zilnic (ziua începe la 22:00 UTC), 144 de variante fiecare:
+- ibsh: intrare ca la IBS (prag 10/20/30), ieșire când ziua se închide peste maximul zilei anterioare (la short: sub minim); trend 0/100/200 zile; long sau long+short; durată max. 5/10 zile; stop 3/5 ATR (72 de variante);
+- ibs3: 3 zile la rând închise în partea de jos (IBS < 0,3 / 0,4 / 0,5; short invers), ieșire ca la IBS (72 de variante).
+Placebo: 12 rulări cu valorile IBS amestecate în timp.
+
+| | Trec real | Placebo (12 rulări) |
+|---|---|---|
+| ibs3, toate piețele | **27** | 0–12 (mediană ~1) |
+| ibs3 pe piețe | GBPUSD 8, US100 7, US500 4, AUDUSD 4, EURUSD 3, US30 1 | max 0–2 pe piață |
+| ibsh, toate piețele | 55 | 25–64 (mediană ~35) = noroc |
+| ibsh pe UK100 | **15** | max 7, mediană 0 |
+| ibsh pe EURJPY / GBPJPY / DAX | 14 / 8 / 3 | max 25 / 19 / 18 = noroc |
+
+**2. Probe pe finaliste** (ora de început a zilei 20 / 21 / 22 / 23 / 00 / 02 UTC; costuri ×3; profit pe semestre):
+
+| Strategie | Primele 70% | Ultimele 30% | Ore la care trece | Costuri ×3 | Decizie |
+|---|---|---|---|---|---|
+| **UK100_1d_X_ibsh-20-0-0-5-5** (doar long) | 62 tr., 71% pe plus, PF 1,95, +18,5%, cădere 4,7% | 29 tr., 66% pe plus, PF 2,35, +14,5%, cădere 3,1% | 5 din 6 | trece (1,71 / 2,12) | laborator și demo |
+| US500_1d_X_ibs3-50-0-1-5-5 (long și short) | 63 tr., 62%, PF 1,88, +20,5% | 30 tr., 67%, PF 1,50, +6,7% | 4 din 6 | trece | doar laborator |
+| US100_1d_X_ibs3-50-0-1-5-3 (long și short) | 71 tr., 62%, PF 2,11, +34,0% | 30 tr., 57%, PF 1,70, +13,1%, **cădere 12,1%** | 3 din 6 | trece | doar laborator |
+| GBPUSD ibs3-50-0-1-10-5 | PF 1,75 | PF 1,48 | 3 din 6 | trece | nu (seamănă cu GBPUSD ibs2 de pe demo) |
+| EURUSD / AUDUSD ibs3-50 | PF 1,43–1,64 | PF 1,30–1,40 | 3 din 6 | trece | nu |
+
+- UK100 ibsh pe semestre (%): +1,8 / +0,9 / +1,4 / +8,9 / +5,6 / **+12,6** / +1,9 — pe plus în toate 7. Vecinii trec (prag 20 și 30; durată 5/10; stop 3/5; cu sau fără trend de 200 de zile). Pica doar la ora de început 20 UTC.
+- Puncte slabe: ~2,5 tranzacții pe lună; o mare parte din câștig vine din 2025–2026 H1; **PF ~2 nu trebuie așteptat în viitor**. Are ~83% din zile comune cu UK100 IBS din laborator (aceeași idee, altă ieșire) și ~34% cu US500 IBS de pe demo (deci uneori 2 poziții long pe indici în aceeași zi).
+- US500 ibs3 are doar 7 zile comune cu US500 IBS de pe demo — e un semnal diferit; îl urmărim în laborator.
+
+**Cod:** engine.py: familii noi `ibsh` și `ibs3` în x_signal / x_exit; 3 strategii în R, 1 în DEMO_IDS. capital_demo.py neschimbat (UK100 și 1d erau deja permise). Limitele de risc neschimbate. Verificat: compilare + o rulare a laboratorului pe istoricul local (fără erori).
+
+**Risc de noroc:** ~3.460 de variante noi azi (plus ~41.500 de rulări placebo și ~50 de probe); în total ~174.600 de la 11.12.
+
+**Propun (decide Bogdan):** nimic nou de decis.
 
 ## 2026-12-26 · IBS zilnic pe crucile FX noi + „2 zile la rând cu IBS mic” (ibs2)
 
