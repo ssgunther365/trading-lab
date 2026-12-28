@@ -21,8 +21,8 @@ h) Bilanț forward pe grupe ~01.01 (încă puține tranzacții din cauza sărbă
 | Ieșire | Trec real | Placebo (12 rulări, min–max) | Mai bună decât cea actuală în ambele perioade |
 |---|---|---|---|
 | actuală (IBS > 0,7) | 142 | 7–48 | – |
-| peste mijlocul zilei (IBS > 0,5) | 125 | 0–42 | 28% din cazuri |
-| peste maximul zilei anterioare | 75 | 18–71 | 16% |
+| peste mijlocul zilei (IBS > 0,5) | 125 | 0–50 | 28% din cazuri |
+| peste maximul zilei anterioare | 75 | 18–69 | 16% |
 | prima zi pe plus | 106 | 12–104 | 14% |
 
 - Ieșirea „peste mijloc” e și ea peste noroc (pe US100 23 de treceri față de max. 4 la placebo, EURUSD 22/4, GBPUSD 20/4, UK100 14/2), dar pe exact aceleași piețe unde merge deja IBS. Pe aceeași intrare e mai bună în ambele perioade doar în ~28% din cazuri — **nivel de întâmplare, ca la filtrele din 25.12.** „Prima zi pe plus” e la nivel de noroc.
