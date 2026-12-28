@@ -6969,3 +6969,4 @@
 2026-12-28T08:03:35Z EROARE date: USDJPY_2h: The read operation timed out; US500_1d: The read operation timed out; EURJPY_1d: The read operation timed out; EURUSD_1d: The read operation timed out
 2026-12-28T08:03:38Z info: 🟢 DEMO US500 Williams %R 4h: am DESCHIS LONG US500, mărime 0.03 la ~7394.4, stop 7240.0 · risc 0.44% din cont · cont -0.27% de la start.
 2026-12-28T08:03:38Z ok 5 evenimente, 0 alerte, erori: 4
+2026-12-28T08:12:06Z ok 3 evenimente, 0 alerte
