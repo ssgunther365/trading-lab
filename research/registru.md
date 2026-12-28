@@ -3,7 +3,36 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) Bilanț forward pe grupe ~01.01 (sărbătorile țin piața liniștită; la 27.12 nicio tranzacție nouă închisă pe demo din 24.12). **De urmărit pe demo: cele 4 strategii zilnice (US500 IBS, EURJPY IBS, GBPUSD ibs2, UK100 ibsh nou)** — intrările vin la 22:00 UTC. Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). În continuare: diferența de preț la intrare la EURUSD 15m / EURJPY 15m seara și GBPJPY 2h. Idei: ieșirea „peste maximul zilei anterioare” pe ibs2 / ibs3; ibs3 pe GBPUSD/EURUSD dacă ibs2 confirmă. **IBS pe 1h/2h/4h e închis (25.12); IBS zilnic pe crucile FX noi nu se deosebește de noroc (26.12); ieșirea ibsh merge doar pe UK100 (27.12).**
+h) Bilanț forward pe grupe ~01.01 (încă puține tranzacții din cauza sărbătorilor). **De urmărit pe demo: cele 4 strategii zilnice (US500 IBS, EURJPY IBS, GBPUSD ibs2, UK100 ibsh)** — intrările vin la 22:00 UTC, adică la ora cu spread mare: de comparat prețul real de intrare cu laboratorul la primele tranzacții zilnice închise. Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). **IBS pe 1h/2h/4h e închis (25.12); IBS zilnic pe crucile FX noi = noroc (26.12); ibsh merge doar pe UK100 (27.12); ieșirile alternative pentru IBS zilnic nu ajută consecvent (28.12).**
+
+## 2026-12-28 · d) Ieșiri pentru IBS zilnic (ibs / ibs2 / ibs3) + diferența de preț demo față de laborator
+
+**Rezumat**
+- Cont demo: **−0,43% de la start** (~985 € cu pozițiile deschise; ieri −1,65%). Închise din 24.12: BTC inversat 1h +0,39% (27.12), EURJPY 15m seara +0,13%, EURUSD 4h RSI2 short +0,22%, US100 RSI2 1h −0,07% (azi). Deschise: GBPUSD Donchian inversat (long, din 14.12), USDJPY MACD 4h și USDJPY z inversat 4h (long, din 23.12), USDJPY kel inversat 1h, US100 MR pb 1h, US500 4h wr (long, de azi).
+- Forward în laborator (strategiile de pe demo, din 07.12): 34 de tranzacții închise, 23 pe plus (68%), +6,6% în total; **fără BTC inversat (+8,4% din 3 tranzacții) restul fac −1,9%**. Nicio strategie nu are mai mult de 4 tranzacții: încă nimic de confirmat sau de respins.
+- Cercetare: **~8.060 de variante noi** (+129.000 de rulări placebo). Ieșirile alternative pentru IBS zilnic **nu sunt mai bune consecvent** decât cea actuală. **Nimic nou pus pe demo, nimic scos, cod neschimbat.**
+
+**Sănătate:** bucla rulează (stare la 5 minute, ultimul commit „stare” la 15:41 UTC), fără erori în log.
+
+**1. Execuția pe demo față de laborator** (32 de tranzacții închise din 09.12, fără BTC): la intrare, prețul real de pe demo e în medie cu **0,003%** mai prost decât în laborator, la ieșire cu 0,017% (mediana 0,002%). E sub costurile presupuse în backtest (0,01–0,03%), deci laboratorul nu e prea optimist la execuție. La seara pe FX avem doar 2 tranzacții: EURUSD −0,035% (18.12), **EURJPY −0,010%** (27.12) — prea puțin încă pentru regula „scoatem dacă rămâne ~0,03%”.
+
+**2. Grila de ieșiri:** 24 de piețe, zilnic; intrări IBS (prag 10/20/30), ibs2 (20/30), ibs3 (40/50); trend 0/200 zile; long sau long+short; durată max. 5/10 zile; stop 3/5 ATR; **4 ieșiri**: actuală (IBS > 0,7), „închidere peste mijlocul zilei” (IBS > 0,5), „închidere peste maximul zilei anterioare”, „prima zi închisă pe plus”. 10.752 de variante (din care ~8.060 noi), plus 12 rulări placebo (IBS amestecat în timp).
+
+| Ieșire | Trec real | Placebo (12 rulări, min–max) | Mai bună decât cea actuală în ambele perioade |
+|---|---|---|---|
+| actuală (IBS > 0,7) | 142 | 7–48 | – |
+| peste mijlocul zilei (IBS > 0,5) | 125 | 0–42 | 28% din cazuri |
+| peste maximul zilei anterioare | 75 | 18–71 | 16% |
+| prima zi pe plus | 106 | 12–104 | 14% |
+
+- Ieșirea „peste mijloc” e și ea peste noroc (pe US100 23 de treceri față de max. 4 la placebo, EURUSD 22/4, GBPUSD 20/4, UK100 14/2), dar pe exact aceleași piețe unde merge deja IBS. Pe aceeași intrare e mai bună în ambele perioade doar în ~28% din cazuri — **nivel de întâmplare, ca la filtrele din 25.12.** „Prima zi pe plus” e la nivel de noroc.
+- Pe strategiile de pe demo: GBPUSD ibs2 cu „peste mijloc” arată mai bine (PF 2,39 / 3,07 față de 2,08 / 2,83), EURJPY cu „prima zi pe plus” la fel (1,86 / 3,59 față de 1,59 / 2,87), dar US500 IBS e mai slab cu oricare altă ieșire (OOS 1,49–0,92 față de 1,75). Să schimbăm doar unde iese mai bine ar fi alegere după rezultat → **nu schimbăm**. Concluzia e aceeași ca la 11.12 (ieșirile pe 1h/4h).
+
+**Adăugat în laborator:** nimic. Pe demo: nimic. Scos: nimic. Cod neschimbat.
+
+**Risc de noroc:** ~8.060 de variante noi azi (plus ~129.000 de rulări placebo); în total ~182.700 de la 11.12.
+
+**Propun (decide Bogdan):** nimic nou de decis.
 
 ## 2026-12-27 · IBS zilnic: ieșire „peste maximul zilei anterioare” (ibsh) și „3 zile la rând” (ibs3)
 
