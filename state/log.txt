@@ -6866,3 +6866,4 @@
 2026-12-27T23:56:31Z ok 0 evenimente, 0 alerte
 2026-12-28T00:01:35Z info: 🟢 DEMO US100 RSI2 1h: am DESCHIS LONG US100, mărime 0.013 la ~27834.4, stop 27453.2 · risc 0.47% din cont · cont -1.51% de la start.
 2026-12-28T00:01:35Z ok 0 evenimente, 0 alerte
+2026-12-28T00:06:33Z ok 0 evenimente, 0 alerte
