@@ -7116,3 +7116,7 @@
 2026-12-28T19:36:29Z ok 0 evenimente, 0 alerte
 2026-12-28T19:41:27Z ok 0 evenimente, 0 alerte
 2026-12-28T19:46:27Z ok 0 evenimente, 0 alerte
+2026-12-28T19:51:27Z ok 0 evenimente, 0 alerte
+2026-12-28T19:56:28Z ok 0 evenimente, 0 alerte
+2026-12-28T20:01:28Z info: 🔴 DEMO US500 Williams %R 4h: am ÎNCHIS LONG la ~7415.5 (intrare 7394.4) → +0.29% din preț.
+2026-12-28T20:01:29Z ok 0 evenimente, 0 alerte
