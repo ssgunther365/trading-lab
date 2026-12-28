@@ -7067,3 +7067,6 @@
 2026-12-28T15:46:52Z ok 1 evenimente, 0 alerte
 2026-12-28T15:51:50Z ok 0 evenimente, 0 alerte
 2026-12-28T15:56:50Z ok 0 evenimente, 0 alerte
+2026-12-28T16:01:55Z info: 🔴 DEMO USDJPY z-score inversat 4h (cu stop): am ÎNCHIS LONG la ~162.560 (intrare 161.925) → +0.39% din preț.
+2026-12-28T16:01:55Z info: 🔴 DEMO USDJPY Keltner inversat 1h (cu stop): am ÎNCHIS LONG la ~162.560 (intrare 162.460) → +0.06% din preț.
+2026-12-28T16:01:55Z ok 4 evenimente, 0 alerte
