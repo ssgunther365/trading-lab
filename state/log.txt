@@ -6918,3 +6918,4 @@
 2026-12-28T03:56:31Z ok 0 evenimente, 0 alerte
 2026-12-28T04:01:37Z info: 🔴 DEMO EURUSD RSI2 4h: am ÎNCHIS SHORT la ~1.06787 (intrare 1.07026) → +0.22% din preț.
 2026-12-28T04:01:37Z ok 2 evenimente, 0 alerte
+2026-12-28T04:06:34Z ok 0 evenimente, 0 alerte
