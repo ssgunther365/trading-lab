@@ -149,6 +149,12 @@ R = [
     ('UK100', '1d', 'X', dict(k='ibsh', th=20, tl=0, both=0, mb=5, sk=5)),       # demo: placebo 0/12 pe UK100, 5 din 6 ore de inceput, costuri x3, toate semestrele pe plus
     ('US500', '1d', 'X', dict(k='ibs3', th=50, tl=0, both=1, mb=5, sk=5)),       # doar laborator (4 din 6 ore; castigul mai ales din 2025 H1)
     ('US100', '1d', 'X', dict(k='ibs3', th=50, tl=0, both=1, mb=5, sk=3)),       # doar laborator (3 din 6 ore; cadere 12% in ultimele 30%)
+    # 29.12.2026: golul de la deschiderea New York-ului (k='gap', 15m). Long cand indicele deschide sesiunea (09:30 NY) mult sub inchiderea
+    # de ieri: la 09:45 NY, (pret / inchiderea de la 16:00 de ieri - 1) < -0,75 x volatilitatea zilnica; iesire dupa ~2,5 ore (9 lumanari) sau stop 5 ATR.
+    # Grila: 3.960 de variante pe 5 indici; US30: 36 de treceri reale fata de max. 19 in 12 rulari placebo; trece la costuri x3.
+    ('US30', '15m', 'X', dict(k='gap', w=1, th=0.75, tl=0, both=0, mb=9, sk=5)),     # demo: 12 din 12 vecini trec
+    ('US500', '15m', 'X', dict(k='gap', w=1, th=0.75, tl=0, both=0, mb=9, sk=5)),    # doar laborator (acelasi pariu ca US30)
+    ('US100', '15m', 'X', dict(k='gap', w=1, th=0.75, tl=0, both=0, mb=9, sk=5)),    # doar laborator (la prag 1,0 pica in primele 70%)
     # Scoase la 07.12.2026 (pierd clar si pe istoric, si pe perioada de control): RSI2 15m US100/US500/BTC/ETH, RSI2 5m GOLD,
     # BOLL 5m BTC, EMA 15m BTC (si varianta cu filtru de regim), VOTE 15m BTC
 ]
@@ -209,6 +215,8 @@ DEMO_IDS = ['US100_1h_RSI2_5-80-100-24-0-5', 'US100_1h_MR_pb-0.1-200-24-0-5',   
             'GBPUSD_1d_X_ibs2-30-0-1-10-5',
             # 27.12.2026: UK100 zilnic, IBS cu iesire peste maximul zilei anterioare (doar long)
             'UK100_1d_X_ibsh-20-0-0-5-5',
+            # 29.12.2026: US30 15m, cumpara golul de la deschiderea New York-ului (doar long, iesire dupa ~2,5 ore)
+            'US30_15m_X_gap-1-0.75-0-0-9-5',
             ]
 DEMO_ID = DEMO_IDS[0]
 # Pe 5m si 15m, indicii si aurul folosesc pretul direct de la Capital.com (fara intarzierea Yahoo, acelasi pret ca la executie)
@@ -543,6 +551,10 @@ def x_signal(st, I, i):
         q = x_ind(I, 'bbw')[i - 1]; m, sd = I.sma(20)[i], I.sd(20)[i]
         if nan(q) or nan(sd) or q > p['q'] / 100: return None
         d = 1 if up_ok and C[i] > m + 2 * sd else -1 if dn_ok and C[i] < m - 2 * sd else 0
+    elif k == 'gap':                        # 29.12.2026: golul de la deschiderea New York-ului (indicii SUA, 15m)
+        z = gap_z(I, i, p['w'])
+        if z is None: return None
+        d = 1 if up_ok and z < -p['th'] else -1 if dn_ok and z > p['th'] else 0
     elif k in ('hr', 'dow'):
         nt = I.T[i] + TFSEC[st['tf']]; g = time.gmtime(nt)
         if g.tm_hour != p['h'] or (k == 'dow' and g.tm_wday != p['wd']): return None
@@ -559,6 +571,40 @@ def x_signal(st, I, i):
     return sg
 
 
+def ny_offset(t):
+    """Diferenta ora New York fata de UTC (ora de vara SUA: a doua duminica din martie - prima duminica din noiembrie, la 02:00)."""
+    y = time.gmtime(t).tm_year
+    def sunday(m, nth):
+        d1 = dt.date(y, m, 1); first = 1 + (6 - d1.weekday()) % 7
+        return dt.datetime(y, m, first + 7 * (nth - 1), tzinfo=dt.timezone.utc).timestamp()
+    start, end = sunday(3, 2) + 7 * 3600, sunday(11, 1) + 6 * 3600     # 02:00 ora locala, in UTC
+    return -4 * 3600 if start <= t < end else -5 * 3600
+
+
+def gap_z(I, i, w):
+    """29.12.2026: golul de la deschiderea sesiunii New York (09:30), masurat la inchiderea lumanarii de 15m care se termina la
+    09:30 + 15*w min: (pret acum / inchiderea sesiunii precedente, lumanarea 15:45-16:00) - 1, impartit la volatilitatea zilnica
+    estimata din ultimele 480 de lumanari de 15m (deviatia standard x radical din 96). None daca nu e momentul potrivit."""
+    if i < 481: return None
+    te = I.T[i] + 900; lt = te + ny_offset(te); g = time.gmtime(lt)
+    if g.tm_wday > 4 or g.tm_hour * 60 + g.tm_min != 570 + 15 * w: return None
+    day = lt // 86400; pc = None
+    for j in range(i - 1, max(i - 400, 0), -1):
+        tj = I.T[j]; lj = tj + ny_offset(tj); gj = time.gmtime(lj)
+        if lj // 86400 < day and gj.tm_hour == 15 and gj.tm_min == 45: pc = I.C[j]; break
+    if pc is None: return None
+    def f():
+        C = I.C; r = [0.0] + [math.log(C[k] / C[k - 1]) for k in range(1, len(C))]; o = [math.nan] * len(C); s1 = s2 = 0.0
+        for k in range(len(C)):
+            s1 += r[k]; s2 += r[k] * r[k]
+            if k >= 480: s1 -= r[k - 480]; s2 -= r[k - 480] ** 2
+            if k >= 479: o[k] = math.sqrt(max(s2 / 480 - (s1 / 480) ** 2, 0) * 480 / 479) * math.sqrt(96)
+        return o
+    v = I.get('v15d', f)[i - 1]
+    if nan(v) or not v: return None
+    return (I.C[i] / pc - 1) / v
+
+
 def x_exit(st, I, k, pos):
     p, C, d = st['p'], I.C, pos.get('odir', pos['dir']); kind = p['k']
     if kind == 'wr': w = x_ind(I, 'wr', p['n'])[k]; return (not nan(w)) and (w > -50 if d == 1 else w < -50)
@@ -572,7 +618,7 @@ def x_exit(st, I, k, pos):
         m = max(2, p['n'] // 2); ll, hh = I.ll(m)[k - 1], I.hh(m)[k - 1]
         return (not nan(ll)) and (C[k] < ll if d == 1 else C[k] > hh)
     if kind == 'macd': h = x_ind(I, 'macd'); return h[k] < 0 if d == 1 else h[k] > 0
-    return False                                  # mom / sqz / hr / dow: iesire pe timp (mb), stop sau tinta
+    return False                                  # mom / sqz / hr / dow / gap: iesire pe timp (mb), stop sau tinta
 
 
 def signal(st, I, i):

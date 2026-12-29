@@ -3,7 +3,48 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) Bilanț forward pe grupe ~01.01 (încă puține tranzacții din cauza sărbătorilor). **De urmărit pe demo: cele 4 strategii zilnice (US500 IBS, EURJPY IBS, GBPUSD ibs2, UK100 ibsh)** — intrările vin la 22:00 UTC, adică la ora cu spread mare: de comparat prețul real de intrare cu laboratorul la primele tranzacții zilnice închise. Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). **IBS pe 1h/2h/4h e închis (25.12); IBS zilnic pe crucile FX noi = noroc (26.12); ibsh merge doar pe UK100 (27.12); ieșirile alternative pentru IBS zilnic nu ajută consecvent (28.12).**
+h) Bilanț forward pe grupe ~01.01 (încă puține tranzacții din cauza sărbătorilor). **De urmărit pe demo: cele 4 strategii zilnice (US500 IBS, EURJPY IBS, GBPUSD ibs2, UK100 ibsh)** — intrările vin la 22:00 UTC, la ora cu spread mare: de comparat prețul real de intrare cu laboratorul. **Nou (29.12): US30 „golul de la deschidere” (15m)** — de verificat la primele tranzacții că intrarea de pe demo vine la ~09:46–09:50 NY și că prețul seamănă cu laboratorul. Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). **IBS pe 1h/2h/4h e închis (25.12); IBS zilnic pe crucile FX noi = noroc (26.12); ibsh merge doar pe UK100 (27.12); ieșirile alternative pentru IBS zilnic nu ajută (28.12); „momentum intraday” (prima jumătate de oră → ultima oră) nu trece nicăieri (29.12); golul de la deschidere pe DAX și UK100 nu merge (29.12).**
+
+## 2026-12-29 · Interval nou de idei: golul de la deschiderea bursei (indici, 15m) + „momentum intraday”
+
+**Rezumat**
+- Cont demo: **−0,2% de la start** (~997 €; ieri −0,43%). Închise din 28.12 seara: USDJPY z inversat 4h +0,39%, USDJPY kel inversat 1h +0,06%, US100 MR pb 1h +0,02%, US500 4h wr +0,29%, US100 RSI2 1h +0,14% (azi) — pe plus; BTC z inversat 1h −0,42% — pe minus. Deschise: GBPUSD Donchian inversat (long, din 14.12), USDJPY MACD 4h (long, din 23.12).
+- Forward în laborator (strategiile de pe demo, din 07.12): 39 de tranzacții închise, 27 pe plus (69%), +7,1% în total; **fără BTC inversat restul fac −1,1%** (ieri −1,9%). Maxim 4 tranzacții pe strategie: încă nimic de confirmat sau respins.
+- Cercetare: **3.960 de variante noi** (+47.500 de rulări placebo). **„Cumpără golul de deschidere” pe indicii SUA trece**: dacă la 09:45 New York indicele e mult sub închiderea de ieri, revine în următoarele ~2 ore. Cel mai clar pe US30. „Momentum intraday” nu trece nicăieri; pe DAX și UK100 golul nu merge.
+- Pus pe demo: 1 (**US30 15m gap**). Doar în laborator: 2 (US500, US100, aceeași regulă). Scos: nimic. Pe demo sunt acum 42 de strategii.
+
+**Sănătate:** bucla rulează (stare la 5 minute, ultimul commit „stare” la 15:21 UTC), fără erori noi în log (ultima: întrerupere de date pe 28.12 dimineața, reluată singură).
+
+**1. Grila (scriptul separat, pe istoricul de 15m din 2024):** US100, US500, US30 (sesiune 09:30–16:00 New York), DAX (09:00–17:30 Frankfurt), UK100 (08:00–16:30 Londra), cu ora de vară corectă.
+- „Golul”: prețul la 15 / 30 / 45 de minute după deschidere față de închiderea sesiunii de ieri, împărțit la volatilitatea zilnică (prag 0,25–1,5); închidere a golului (fade) sau continuare; doar long sau long+short; ieșire la închiderea golului, la sfârșitul zilei sau după 1 / 2 ore; stop 0 / 0,5 / 1 × volatilitatea zilnică = 3.600 de variante.
+- „Momentum intraday”: direcția de la închiderea de ieri până la 30 / 60 de minute după deschidere, intrare cu 60 / 30 / 15 minute înainte de închidere, ieșire la închidere = 360 de variante.
+- Placebo: 12 rulări cu valorile golului amestecate între zile.
+
+| | Trec real | Placebo (12 rulări) |
+|---|---|---|
+| toate | 47 | 10–61 (mediană ~28) = pe ansamblu, nivel de noroc |
+| **US30, fade** | **36** | 0–19 |
+| cea mai bună „căsuță” piață × fade/continuare | 36 (US30 fade) | max. 23 (în toate 12 rulările) |
+| momentum intraday | 0 | 0 |
+| DAX / UK100 | 0 | 0–19 |
+
+**2. Probe pe motorul real** (familie nouă `gap` în engine.py; volatilitatea estimată din ultimele 480 de lumânări de 15m, ca să meargă și în bucla live, care vede doar ~10 zile):
+
+| Strategie (doar long, intrare 09:45 NY, ieșire după 9 lumânări ≈ 2,5 ore, stop 5 ATR) | Primele 70% | Ultimele 30% | Decizie |
+|---|---|---|---|
+| **US30_15m_X_gap-1-0.75-0-0-9-5** | 55 tr., 58% pe plus, PF 2,04, +7,8%, cădere 1,6% | 26 tr., 58% pe plus, PF 1,99, +3,4%, cădere 2,7% | laborator și demo |
+| US500 (aceeași regulă) | 54 tr., 50%, PF 1,61, +5,8% | 25 tr., 56%, PF 1,84, +3,2% | doar laborator |
+| US100 (aceeași regulă) | 56 tr., 50%, PF 1,39, +5,8% | 32 tr., 63%, PF 1,81, +6,1% | doar laborator (la prag 1,0 pică) |
+
+- US30: **toți cei 12 vecini trec** (prag 0,75 / 1,0; ieșire după 7 / 9 / 11 lumânări; stop 3 / 5 ATR). La costuri ×2 PF 1,74 / 1,69, la ×3 PF 1,50 / 1,44 — trece. Intrare la 09:45 trece, la 10:15 trece, la 10:00 e la limită. Pe semestre (%): −0,3 / +1,1 / +3,3 / +2,6 / +4,9 / −0,5 — 4 din 6 pe plus.
+- Bucla live calculează exact același semnal ca backtestul (209 din 209 de zile verificate pe ferestre de 1.000 de lumânări).
+- Puncte slabe: ~2–3 tranzacții pe lună; câștig mic pe tranzacție (~0,13%), deci sensibil la cost; **a doua jumătate din 2026 e ușor pe minus**; pe ansamblul grilei rezultatul e aproape de noroc — doar US30 iese clar în evidență. PF ~2 nu trebuie așteptat în viitor. Pe demo intrarea vine la ~09:46–09:50 NY (bucla rulează la 5 minute).
+
+**Cod:** engine.py: familie nouă `gap` (funcțiile `ny_offset` și `gap_z`), 3 strategii în R, 1 în DEMO_IDS. capital_demo.py: doar numele afișat (US30 era deja permis). Limitele de risc neschimbate. Verificat: compilare + simularea pe istoricul local a tuturor strategiilor pe US30 / US500 / US100, 1d și 2h (fără erori).
+
+**Risc de noroc:** ~3.960 de variante noi azi (plus ~47.500 de rulări placebo și ~80 de probe); în total ~186.700 de la 11.12.
+
+**Propun (decide Bogdan):** nimic nou de decis.
 
 ## 2026-12-28 · d) Ieșiri pentru IBS zilnic (ibs / ibs2 / ibs3) + diferența de preț demo față de laborator
 

@@ -36,7 +36,8 @@ NAMES = {'US100_15m_EMA_9-21': 'US100 trend 15m', 'US100_5m_BRK_48-3': 'US100 br
          'USDJPY_1h_X_kel-10-2.5-0-1-24-5-1-4': 'USDJPY Keltner inversat 1h (cu stop)', 'USDJPY_4h_X_z-10-2-0-1-12-5-1-4': 'USDJPY z-score inversat 4h (cu stop)',
          'BTCC_1h_X_z-10-2.5-0-1-24-5-1-4': 'BTCC z-score inversat 1h (cu stop)',
          'EURJPY_15m_X_z-25-2.25-0-0-48-5-19-23': 'EURJPY z-score 15m seara',
-         'GBPJPY_2h_X_rel-USDJPY-50-2.5-0-0-24-5': 'GBPJPY pereche cu USDJPY 2h'}
+         'GBPJPY_2h_X_rel-USDJPY-50-2.5-0-0-24-5': 'GBPJPY pereche cu USDJPY 2h',
+         'US30_15m_X_gap-1-0.75-0-0-9-5': 'US30 golul de la deschidere 15m'}
 MRN = {'r3': 'RSI3', 'cum': 'RSI2 cumulat', 'pb': 'Bollinger %b'}
 XN = {'wr': 'Williams %R', 'z': 'z-score', 'kel': 'Keltner', 'don': 'Donchian', 'ibs': 'IBS', 'dn': 'scaderi la rand', 'mom': 'momentum', 'macd': 'MACD', 'sqz': 'squeeze', 'rel': 'pereche'}
 INVK = {'kel', 'z', 'don'}
