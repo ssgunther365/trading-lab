@@ -7365,3 +7365,4 @@
 2026-12-29T15:36:45Z info: 🤖 Execuția automată pe DEMO e activă pentru US30 golul de la deschidere 15m. Aștept primul semnal nou.
 2026-12-29T15:36:45Z ok 0 evenimente, 0 alerte
 2026-12-29T15:41:50Z ok 0 evenimente, 0 alerte
+2026-12-29T15:46:48Z ok 1 evenimente, 0 alerte
