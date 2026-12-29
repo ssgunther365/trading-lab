@@ -7353,3 +7353,5 @@
 2026-12-29T14:46:26Z ok 7 evenimente, 0 alerte
 2026-12-29T14:51:26Z ok 1 evenimente, 0 alerte
 2026-12-29T14:56:26Z ok 2 evenimente, 0 alerte
+2026-12-29T15:01:28Z info: 🔴 DEMO US100 RSI2 1h: am ÎNCHIS LONG la ~27896.0 (intrare 27858.0) → +0.14% din preț.
+2026-12-29T15:01:29Z ok 8 evenimente, 0 alerte
