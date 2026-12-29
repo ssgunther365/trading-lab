@@ -7286,3 +7286,5 @@
 2026-12-29T09:26:47Z ok 0 evenimente, 0 alerte
 2026-12-29T09:31:41Z info: 🔴 ÎNCHIDE LONG **US100 · EMA 15m** la 29.12 11:15 (semnal): +0.38%
 2026-12-29T09:31:41Z ok 7 evenimente, 1 alerte
+2026-12-29T09:36:22Z ok 0 evenimente, 0 alerte
+2026-12-29T09:41:23Z ok 0 evenimente, 0 alerte
