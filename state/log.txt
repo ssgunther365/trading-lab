@@ -7501,3 +7501,5 @@
 2026-12-30T02:01:27Z 1 semnale vechi neanuntate (rulare intarziata)
 2026-12-30T02:01:29Z info: 🔴 DEMO US100 Bollinger %b 1h: am ÎNCHIS LONG la ~27826.4 (intrare 27796.8) → +0.11% din preț.
 2026-12-30T02:01:29Z ok 6 evenimente, 0 alerte
+2026-12-30T02:06:35Z ok 0 evenimente, 0 alerte
+2026-12-30T02:11:28Z ok 0 evenimente, 0 alerte
