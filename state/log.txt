@@ -7491,3 +7491,5 @@
 2026-12-30T01:16:26Z ok 6 evenimente, 0 alerte
 2026-12-30T01:21:28Z ok 2 evenimente, 0 alerte
 2026-12-30T01:26:27Z ok 0 evenimente, 0 alerte
+2026-12-30T01:31:30Z info: 🟢 LONG **US100 · EMA 15m** la 30.12 03:15, preț ~27776.2, stop ~87.8 puncte
+2026-12-30T01:31:30Z ok 6 evenimente, 1 alerte
