@@ -7558,3 +7558,5 @@
 2026-12-30T06:16:39Z ok 0 evenimente, 0 alerte
 2026-12-30T06:21:39Z ok 0 evenimente, 0 alerte
 2026-12-30T06:26:40Z ok 0 evenimente, 0 alerte
+2026-12-30T06:31:44Z info: 🔴 DEMO EURUSD Keltner 15m seara: am ÎNCHIS LONG la ~1.06271 (intrare 1.06342) → -0.07% din preț.
+2026-12-30T06:31:44Z ok 1 evenimente, 0 alerte
