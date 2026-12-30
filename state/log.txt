@@ -7604,3 +7604,7 @@
 2026-12-30T09:42:27Z ok 0 evenimente, 0 alerte
 2026-12-30T09:47:29Z info: 🟢 LONG **US100 · EMA 15m** la 30.12 11:30, preț ~27843.4, stop ~86.8 puncte
 2026-12-30T09:47:29Z ok 3 evenimente, 1 alerte
+2026-12-30T09:52:31Z ok 0 evenimente, 0 alerte
+2026-12-30T09:57:29Z ok 0 evenimente, 0 alerte
+2026-12-30T10:02:28Z info: 🟢 DEMO GBPJPY pereche cu USDJPY 2h: am DESCHIS LONG GBPJPY, mărime 500.0 la ~206.422, stop 204.815 · risc 0.47% din cont · cont -1.25% de la start.
+2026-12-30T10:02:28Z ok 1 evenimente, 0 alerte
