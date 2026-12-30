@@ -7735,3 +7735,4 @@
 2026-12-30T20:02:13Z info: 🟢 DEMO US500 RSI2 4h: am DESCHIS LONG US500, mărime 0.06 la ~7312.7, stop 7241.2 · risc 0.41% din cont · cont -1.65% de la start.
 2026-12-30T20:02:13Z info: ⏭️ DEMO UK100 Williams %R 1h: nu mai e loc sub plafonul de expunere 6x; sar peste semnal.
 2026-12-30T20:02:13Z ok 4 evenimente, 0 alerte
+2026-12-30T20:06:57Z ok 0 evenimente, 0 alerte
