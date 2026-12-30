@@ -7533,3 +7533,5 @@
 2026-12-30T04:31:42Z ok 0 evenimente, 0 alerte
 2026-12-30T04:36:40Z ok 0 evenimente, 0 alerte
 2026-12-30T04:41:42Z ok 0 evenimente, 0 alerte
+2026-12-30T04:46:42Z info: 🟢 DEMO USDJPY z-score 15m: am DESCHIS LONG USDJPY, mărime 2600.0 la ~162.570, stop 162.300 · risc 0.41% din cont · cont -0.58% de la start.
+2026-12-30T04:46:42Z ok 0 evenimente, 0 alerte
