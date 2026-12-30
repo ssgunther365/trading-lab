@@ -7535,3 +7535,6 @@
 2026-12-30T04:41:42Z ok 0 evenimente, 0 alerte
 2026-12-30T04:46:42Z info: 🟢 DEMO USDJPY z-score 15m: am DESCHIS LONG USDJPY, mărime 2600.0 la ~162.570, stop 162.300 · risc 0.41% din cont · cont -0.58% de la start.
 2026-12-30T04:46:42Z ok 0 evenimente, 0 alerte
+2026-12-30T04:51:42Z info: ℹ️ DEMO USDJPY MACD 4h: poziția LONG s-a închis pe Capital.com (stop/țintă atinse sau manual).
+2026-12-30T04:51:42Z info: ℹ️ DEMO USDJPY z-score 15m: poziția LONG s-a închis pe Capital.com (stop/țintă atinse sau manual).
+2026-12-30T04:51:43Z ok 0 evenimente, 0 alerte
