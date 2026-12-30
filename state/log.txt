@@ -7609,3 +7609,4 @@
 2026-12-30T10:02:28Z info: 🟢 DEMO GBPJPY pereche cu USDJPY 2h: am DESCHIS LONG GBPJPY, mărime 500.0 la ~206.422, stop 204.815 · risc 0.47% din cont · cont -1.25% de la start.
 2026-12-30T10:02:28Z ok 1 evenimente, 0 alerte
 2026-12-30T10:07:33Z ok 0 evenimente, 0 alerte
+2026-12-30T10:12:28Z ok 2 evenimente, 0 alerte
