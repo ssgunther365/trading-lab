@@ -7539,3 +7539,5 @@
 2026-12-30T04:51:42Z info: ℹ️ DEMO USDJPY z-score 15m: poziția LONG s-a închis pe Capital.com (stop/țintă atinse sau manual).
 2026-12-30T04:51:43Z ok 0 evenimente, 0 alerte
 2026-12-30T04:56:40Z ok 0 evenimente, 0 alerte
+2026-12-30T05:01:44Z info: 🟠 DEMO USDJPY Keltner inversat 1h (cu stop): am DESCHIS SHORT USDJPY, mărime 2000.0 la ~162.379, stop 162.804 · risc 0.5% din cont · cont -1.09% de la start.
+2026-12-30T05:01:44Z ok 2 evenimente, 0 alerte
