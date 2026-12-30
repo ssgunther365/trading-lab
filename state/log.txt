@@ -7538,3 +7538,4 @@
 2026-12-30T04:51:42Z info: ℹ️ DEMO USDJPY MACD 4h: poziția LONG s-a închis pe Capital.com (stop/țintă atinse sau manual).
 2026-12-30T04:51:42Z info: ℹ️ DEMO USDJPY z-score 15m: poziția LONG s-a închis pe Capital.com (stop/țintă atinse sau manual).
 2026-12-30T04:51:43Z ok 0 evenimente, 0 alerte
+2026-12-30T04:56:40Z ok 0 evenimente, 0 alerte
