@@ -18,7 +18,7 @@ h) Bilanț forward pe grupe ~01.01 (încă puține tranzacții din cauza sărbă
 | | Trec real | Placebo (6 rulări, golurile amestecate) |
 |---|---|---|
 | toate | 110 | 32–62 |
-| US100 (continuare: gol în sus → long 8 ore) | 28 | 2–10 |
+| US100 (în principal continuare: gol în sus → long) | 28 | 0–13 |
 | EURCHF / AUDNZD (fade, 1 oră) | 22 / 14 | 0 |
 
 - Arată ceva peste noroc pe ansamblu, dar **doar ~10 tranzacții pe an pe piață** (30–40 în primele 70%, 15–20 în ultimele 30%), deci la limita minimă. Exemplul cel mai bun (US100, gol în sus → long 8 ore) are PF 4,2 în primele 70% și doar 1,1 în ultimele 30%.
