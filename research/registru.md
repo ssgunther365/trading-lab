@@ -3,7 +3,41 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) Bilanț forward pe grupe ~01.01 (încă puține tranzacții din cauza sărbătorilor). **De urmărit pe demo: cele 4 strategii zilnice (US500 IBS, EURJPY IBS, GBPUSD ibs2, UK100 ibsh)** — intrările vin la 22:00 UTC, la ora cu spread mare: de comparat prețul real de intrare cu laboratorul. **Nou (29.12): US30 „golul de la deschidere” (15m)** — de verificat la primele tranzacții că intrarea de pe demo vine la ~09:46–09:50 NY și că prețul seamănă cu laboratorul. Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). **IBS pe 1h/2h/4h e închis (25.12); IBS zilnic pe crucile FX noi = noroc (26.12); ibsh merge doar pe UK100 (27.12); ieșirile alternative pentru IBS zilnic nu ajută (28.12); „momentum intraday” (prima jumătate de oră → ultima oră) nu trece nicăieri (29.12); golul de la deschidere pe DAX și UK100 nu merge (29.12).**
+h) Bilanț forward pe grupe ~01.01 (încă puține tranzacții din cauza sărbătorilor). **De urmărit pe demo: cele 4 strategii zilnice (US500 IBS, EURJPY IBS, GBPUSD ibs2, UK100 ibsh)** — intrările vin la 22:00 UTC, la ora cu spread mare: de comparat prețul real de intrare cu laboratorul. **Nou (29.12): US30 „golul de la deschidere” (15m)** — de verificat la primele tranzacții că intrarea de pe demo vine la ~09:46–09:50 NY și că prețul seamănă cu laboratorul. Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). **IBS pe 1h/2h/4h e închis (25.12); IBS zilnic pe crucile FX noi = noroc (26.12); ibsh merge doar pe UK100 (27.12); ieșirile alternative pentru IBS zilnic nu ajută (28.12); „momentum intraday” (prima jumătate de oră → ultima oră) nu trece nicăieri (29.12); golul de la deschidere pe DAX și UK100 nu merge (29.12); golul de weekend și mișcările din sesiunea asiatică / prima oră de Londra pe FX = noroc (30.12).**
+
+## 2026-12-30 · Golul de weekend (toate piețele) + mișcarea din sesiunea asiatică / deschiderea Londrei pe FX
+
+**Rezumat**
+- Cont demo: **−0,86% de la start** cu pozițiile deschise (~991 €; ieri −0,2%). Închise din 29.12 seara: US100 RSI2 1h +0,03%, US100 MR pb 1h +0,11%, USDJPY MACD 4h +0,25% (țintă), US500 4h RSI2 +0,15%, US500 4h wr +0,17% — pe plus; USDJPY 15m z −0,27% (stop), EURUSD 15m seara −0,07% — pe minus (5 din 7 pe plus). Deschise: GBPUSD Donchian inversat (long, din 14.12), GBPJPY pereche (long), USDJPY MACD 4h, USDJPY z inversat 4h și USDJPY kel inversat 1h (toate trei short pe USDJPY, de azi dimineață).
+- Cercetare: **~10.600 de variante noi** (+~63.000 de rulări placebo). **Nimic nu trece peste nivelul de noroc.** Nimic pus pe demo, nimic scos, cod neschimbat. Pe demo rămân 42 de strategii.
+
+**Sănătate:** bucla rulează (stare la 5 minute, ultimul commit „stare” la 15:26 UTC), fără erori noi în log (ultima eroare de date: 19.12). US30 „golul de deschidere” (pus ieri) e armat pe demo; încă niciun semnal (cere un gol mare în jos).
+
+**1. Golul de weekend** (1h, 23 de piețe: indici, aur, argint, petrol, 15 perechi FX; ~156 de deschideri de săptămână): golul = prețul la 1 / 2 / 3 ore după deschiderea de duminică seara față de închiderea de vineri, împărțit la volatilitatea zilnică (prag 0,25–1); întors (fade) sau continuat; doar long sau long+short; ieșire după 4 / 8 / 24 / 48 de ore sau la „umplerea golului”; stop 0 / 0,5 / 1 × volatilitatea zilnică. Golurile de weekend sunt mici, așa că doar pragul 0,25 dă destule tranzacții: **1.956 de variante testate efectiv**.
+
+| | Trec real | Placebo (6 rulări, golurile amestecate) |
+|---|---|---|
+| toate | 110 | 32–62 |
+| US100 (continuare: gol în sus → long 8 ore) | 28 | 2–10 |
+| EURCHF / AUDNZD (fade, 1 oră) | 22 / 14 | 0 |
+
+- Arată ceva peste noroc pe ansamblu, dar **doar ~10 tranzacții pe an pe piață** (30–40 în primele 70%, 15–20 în ultimele 30%), deci la limita minimă. Exemplul cel mai bun (US100, gol în sus → long 8 ore) are PF 4,2 în primele 70% și doar 1,1 în ultimele 30%.
+- Probă suplimentară: „cumpără luni când indicele deschide în jos, ține 24 de ore” pe US100 / US500 / US30 arată bine în ultimele 30% (PF 2–6), dar în primele 70% e slab sau pe minus (US500, US30, DAX), are 10–39 de tranzacții și seamănă mult cu „long pe indici luni”, care a câștigat din creșterea generală a pieței. **Nu se adaugă.**
+
+**2. FX: mișcarea dintr-o fereastră, întoarsă sau continuată** (15m, 15 perechi FX, ~740 de zile): ferestre (UTC) 00–07 și 00–06 (sesiunea asiatică, intrare la deschiderea Londrei), 07–08 și 07–09 (prima oră de Londra), 12–14 (înainte de New York), 21–00 (seara); prag 0,25–1 × volatilitatea zilnică; fade/continuare; long sau long+short; ieșire după 2 / 4 / 8 ore sau la revenirea la prețul de început; stop 0 / 0,5 / 1. **8.577 de variante testate efectiv.**
+
+| | Trec real | Placebo (6 rulări) |
+|---|---|---|
+| toate | **57** | **49–117** = noroc |
+| cea mai bună „căsuță” (AUDUSD 12–14, fade) | 17 | max 8 pe ea; dar alte căsuțe ajung la 12–32 în placebo |
+
+- Concluzie: pe FX, mișcarea din sesiunea asiatică sau din prima oră de Londra **nu se întoarce și nu continuă** într-un mod care să acopere costul. Revenirea la medie pe FX 15m merge doar cu indicatorii deja folosiți (z / Keltner seara pe EURUSD/EURJPY, dimineața pe USDJPY).
+
+**Adăugat în laborator:** nimic. Pe demo: nimic. Scos: nimic. Cod neschimbat (scriptul grilei a rulat separat, nu e în repo).
+
+**Risc de noroc:** ~10.600 de variante noi azi (plus ~63.000 de rulări placebo și ~200 de probe); în total ~197.300 de la 11.12.
+
+**Propun (decide Bogdan):** nimic nou de decis. Mâine/poimâine: bilanțul forward pe grupe (h).
 
 ## 2026-12-29 · Interval nou de idei: golul de la deschiderea bursei (indici, 15m) + „momentum intraday”
 
