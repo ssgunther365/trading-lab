@@ -7963,3 +7963,5 @@
 2026-12-31T14:11:50Z ok 0 evenimente, 0 alerte
 2026-12-31T14:16:50Z ok 4 evenimente, 0 alerte
 2026-12-31T14:21:50Z ok 0 evenimente, 0 alerte
+2026-12-31T14:26:49Z info: ℹ️ DEMO USDJPY MACD 4h: poziția SHORT s-a închis pe Capital.com (stop/țintă atinse sau manual).
+2026-12-31T14:26:49Z ok 0 evenimente, 0 alerte
