@@ -3,7 +3,61 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) Bilanț forward pe grupe ~01.01 (încă puține tranzacții din cauza sărbătorilor). **De urmărit pe demo: cele 4 strategii zilnice (US500 IBS, EURJPY IBS, GBPUSD ibs2, UK100 ibsh)** — intrările vin la 22:00 UTC, la ora cu spread mare: de comparat prețul real de intrare cu laboratorul. **Nou (29.12): US30 „golul de la deschidere” (15m)** — de verificat la primele tranzacții că intrarea de pe demo vine la ~09:46–09:50 NY și că prețul seamănă cu laboratorul. Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). **IBS pe 1h/2h/4h e închis (25.12); IBS zilnic pe crucile FX noi = noroc (26.12); ibsh merge doar pe UK100 (27.12); ieșirile alternative pentru IBS zilnic nu ajută (28.12); „momentum intraday” (prima jumătate de oră → ultima oră) nu trece nicăieri (29.12); golul de la deschidere pe DAX și UK100 nu merge (29.12); golul de weekend și mișcările din sesiunea asiatică / prima oră de Londra pe FX = noroc (30.12).**
+h) Bilanț forward repetat săptămânal (următorul ~07.01), cu aceeași metodă (rezultatul real comparat cu ce așteptam din backtest, pe grupe). **De urmărit pe demo:** US30 „golul de deschidere” (prima intrare 31.12: preț cu 0,10% mai prost decât laboratorul — de văzut la următoarele), cele 4 strategii zilnice (intrare la 22:00 UTC, spread mare), indicii MR 1h/4h (sub așteptări la 31.12). Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). **Închise:** IBS pe 1h/2h/4h (25.12); IBS zilnic pe crucile FX noi (26.12); ibsh doar UK100 (27.12); ieșiri alternative IBS zilnic (28.12); momentum intraday, golul pe DAX/UK100 (29.12); golul de weekend, sesiunea asiatică / Londra pe FX (30.12); **filtrul de context zilnic pentru 1h/4h (31.12): îmbunătățește puțin calitatea, dar taie jumătate din tranzacții — nu se folosește.**
+
+## 2026-12-31 · h) Bilanț forward pe grupe + filtru „ziua de ieri a fost slabă” pentru revenirea la medie pe 1h/4h
+
+**Rezumat**
+- Cont demo: **−2,58% de la start** cu pozițiile deschise (~974 €; ieri −0,86%). Închise din 30.12 seara: USDJPY Keltner inversat 1h −0,02%, USDJPY z inversat 4h −0,05%, USDJPY MACD 4h −0,19% (stop), **US100 Bollinger %b 1h −1,02% (stop, US100 a scăzut ~1% azi)** — toate 4 pe minus. Deschise: GBPUSD Donchian inversat (long, din 14.12), US500 RSI2 4h și US500 Williams %R 4h (long), GBPJPY pereche (long), **US30 golul de deschidere (long, prima intrare, azi 09:46 NY)**.
+- Bilanț forward: **nicio strategie nu are încă destule tranzacții (max. 6 din 30 cerute)**; pe grupe, totul e în limitele întâmplării, cu excepția indicilor (sub așteptări, vezi mai jos). Nimic scos.
+- Cercetare: **~6.700 de variante noi** (+80.600 de rulări placebo). Filtrul „ziua de ieri închisă slab” face strategiile ceva mai bune, dar taie jumătate din tranzacții și scade profitul total → **nu se adaugă**. Nimic pus pe demo, cod neschimbat. Pe demo rămân 42 de strategii.
+
+**Sănătate:** bucla rulează (stare la 5 minute, ultimul commit „stare” la 15:26 UTC), fără erori în log (ultima eroare de date: 19.12).
+- **Plafonul de expunere 6x a blocat 4 semnale pe 30.12 seara** (UK100 Williams %R 1h, UK100 z-score 1h, GBPUSD ibs2 1d, UK100 ibsh 1d) și 2 pe 24.12 — ~12% din semnale în total. Cele două UK100 1h au câștigat în laborator (+0,17%, +0,28%). E o limită de risc: nu am schimbat-o (vezi propunerea).
+- US30 golul de deschidere, prima intrare: demo 49.679,2 la 14:46:48 UTC, laborator 49.627,7 (deschiderea lumânării de 14:45) → **cu 0,10% mai prost**, adică cam cât câștigă în medie o tranzacție (0,14%). E o singură tranzacție (prețul a urcat în cele ~2 minute); de urmărit la următoarele. Dacă diferența rămâne ~0,1%, strategia nu merită pe demo.
+
+**1. Bilanț forward (strategiile de pe demo, tranzacțiile din laborator de la 07.12 până azi):** pentru fiecare strategie am luat câștigul mediu și împrăștierea pe tranzacție din backtestul complet (~3 ani) și am comparat cu ce a ieșit în forward, la același număr de tranzacții. „z” = cât de departe e rezultatul de așteptare (între −2 și +2 = normal).
+
+| Grupă | Strategii | Tranzacții forward | Pe plus (backtest) | Net forward | Așteptat | z |
+|---|---|---|---|---|---|---|
+| Indici, revenire la medie 1h/4h | 15 | 22 | 55% (72%) | **−4,0%** | +2,6% | **−2,4** |
+| FX, revenire la medie 1h/2h/4h | 12 | 8 | 100% (72%) | +1,7% | +0,7% | +1,0 |
+| FX 15m (seara / dimineața) | 5 | 10 | 70% (71%) | +0,2% | +0,4% | −0,3 |
+| Inversate și trend (USDJPY, BTC, GBPUSD Donchian) | 5 | 11 | 64% (44%) | +8,8% | +1,7% | +1,8 |
+| Zilnice + golul de deschidere | 5 | 1 | 100% (70%) | +0,1% | +0,2% | 0,0 |
+
+- Indicii: aproape toată pierderea vine din **3 tranzacții short oprite la stop în creșterea din decembrie** (US500 RSI2 4h −2,2%, UK100 z-score 1h −0,8% și −0,7%) și din stopul de azi pe US100 Bollinger (−1,3%). În backtest, aceleași short-uri au fost bune (US500 RSI2 4h short: 31 de tranzacții, PF 2,8; UK100 z short: 46, PF 2,0). Tranzacțiile se suprapun în aceleași zile, deci z −2,4 exagerează: e un semnal de atenție, nu un motiv de scoatere.
+- 15 din 42 de strategii nu au avut nicio tranzacție (mai ales EURUSD 1h/15m și GBPUSD 4h, doar long cu filtru de trend, în timp ce EURUSD scade). Normal pentru ele: și în backtest au pauze de 1–2 luni.
+- BTC inversat (+8,2% din 4 tranzacții) ține tot rezultatul pozitiv; fără el, restul fac −1,3% în forward față de ~+4% așteptat.
+
+**2. Filtru „ziua de ieri a fost slabă” pentru revenirea la medie pe 1h/4h** (idee nouă: o scădere pe 1h într-o zi care s-a închis deja slab ar reveni mai sigur). Strategii de bază: 14 piețe (indici, aur, argint, petrol, 6 perechi FX) × 1h/4h × 10 rețete (Williams %R, z-score, Keltner) × cu/fără trend × long sau long+short = 1.120. Pe fiecare, 6 filtre după ziua anterioară completă (ziua 22:00–22:00 UTC): IBS < 0,5; IBS < 0,3; RSI2 zilnic < 30; RSI2 < 10; intrare sub minimul de ieri; închidere sub media de 5 zile (oglindit pentru short) = **6.720 de variante**. Placebo: 12 rulări cu tranzacții alese la întâmplare, în același număr.
+
+| Filtru | Trec pragurile (real) | Placebo (min / mediană / max) | Mai bun ca baza în AMBELE perioade (real) | Placebo |
+|---|---|---|---|---|
+| IBS de ieri < 0,5 | 30 | 23 / 33 / 39 | **245** | 147 / 167 / 177 |
+| IBS de ieri < 0,3 | 24 | 18 / 25 / 31 | **187** | 100 / 116 / 137 |
+| intrare sub minimul de ieri | 44 | 33 / 37 / 47 | **245** | 153 / 171 / 181 |
+| RSI2 zilnic < 30 / < 10 | 15 / 7 | 11–25 / 6–13 | 75 / 41 | 98–121 / 41–58 (mai prost ca întâmplarea) |
+| sub media de 5 zile | 16 | 18–26 | 108 | 122–153 (mai prost) |
+
+- „Ziua de ieri închisă jos” și „intrare sub minimul de ieri” chiar îmbunătățesc calitatea, peste nivelul de noroc. Dar **nu fac să treacă strategii noi** (numărul de treceri e la nivel de placebo), pentru că taie ~jumătate din tranzacții.
+- Pe strategiile de pe demo (1h/2h/4h, fără cele inversate), toate împreună:
+
+| | Primele 70% | Ultimele 30% |
+|---|---|---|
+| fără filtru | 1.953 tr., 70% pe plus, PF 1,75, +232% | 781 tr., 71% pe plus, PF 1,97, +128% |
+| IBS de ieri < 0,5 | 885 tr., 72%, PF 1,94, +132% | 352 tr., 73%, PF 2,18, +76% |
+| intrare sub minimul de ieri | 934 tr., 70%, PF 1,82, +131% | 384 tr., 74%, PF 2,12, +83% |
+
+(sume de procente pe tranzacție, levier 1:1). Pe indici ajută mai mult, pe FX aproape deloc. **Procentul de tranzacții pe plus crește doar cu 1–3 puncte, iar profitul total scade cu 35–45%** → pentru „multă activitate” nu merită. **Nu se adaugă nimic.**
+
+**Adăugat în laborator:** nimic. Pe demo: nimic. Scos: nimic. Cod neschimbat (scripturile grilei au rulat separat).
+
+**Risc de noroc:** ~6.700 de variante noi azi (plus ~80.600 de rulări placebo); în total ~204.000 de la 11.12.
+
+**Propun (decide Bogdan):**
+1. Plafonul de expunere 6x a tăiat ~12% din semnale (4 doar pe 30.12). Opțiuni: îl lași așa (mai sigur) sau îl ridici la 8x pe demo, ca forward-ul să fie complet. Nu l-am schimbat.
+2. (idee, nu acum) Mărime puțin mai mare (de ex. risc 0,75% în loc de 0,5%) doar când ziua de ieri s-a închis slab — schimbă riscul, deci doar cu acordul tău și după bilanțul din ianuarie.
 
 ## 2026-12-30 · Golul de weekend (toate piețele) + mișcarea din sesiunea asiatică / deschiderea Londrei pe FX
 
