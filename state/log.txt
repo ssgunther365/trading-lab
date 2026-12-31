@@ -7968,3 +7968,6 @@
 2026-12-31T14:31:51Z ok 1 evenimente, 0 alerte
 2026-12-31T14:36:53Z ok 2 evenimente, 0 alerte
 2026-12-31T14:41:52Z ok 0 evenimente, 0 alerte
+2026-12-31T14:46:53Z info: ℹ️ DEMO US100 Bollinger %b 1h: poziția LONG s-a închis pe Capital.com (stop/țintă atinse sau manual).
+2026-12-31T14:46:53Z info: 🟢 DEMO US30 golul de la deschidere 15m: am DESCHIS LONG US30, mărime 0.018 la ~49679.2, stop 49404.2 · risc 0.48% din cont · cont -2.32% de la start.
+2026-12-31T14:46:53Z ok 10 evenimente, 0 alerte
