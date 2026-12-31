@@ -7998,3 +7998,4 @@
 2026-12-31T16:31:55Z info: ℹ️ DEMO US30 golul de la deschidere 15m: poziția LONG s-a închis pe Capital.com (stop/țintă atinse sau manual).
 2026-12-31T16:31:55Z ok 2 evenimente, 0 alerte
 2026-12-31T16:36:51Z ok 0 evenimente, 0 alerte
+2026-12-31T16:41:53Z ok 0 evenimente, 0 alerte
