@@ -8042,3 +8042,4 @@
 2026-12-31T20:01:45Z info: 🟢 DEMO USDJPY z-score inversat 4h (cu stop): am DESCHIS LONG USDJPY, mărime 800.0 la ~162.946, stop 162.017 · risc 0.45% din cont · cont -3.36% de la start.
 2026-12-31T20:01:45Z ok 10 evenimente, 0 alerte
 2026-12-31T20:06:40Z ok 0 evenimente, 0 alerte
+2026-12-31T20:11:37Z ok 0 evenimente, 0 alerte
