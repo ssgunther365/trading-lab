@@ -8024,3 +8024,5 @@
 2026-12-31T18:36:52Z ok 2 evenimente, 0 alerte
 2026-12-31T18:41:51Z ok 0 evenimente, 0 alerte
 2026-12-31T18:46:53Z ok 0 evenimente, 0 alerte
+2026-12-31T19:01:52Z info: 🟢 DEMO EURUSD Keltner 15m seara: am DESCHIS LONG EURUSD, mărime 1200.0 la ~1.05453, stop 1.05042 · risc 0.48% din cont · cont -3.34% de la start.
+2026-12-31T19:01:52Z ok 0 evenimente, 0 alerte
