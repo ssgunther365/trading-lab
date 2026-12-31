@@ -7990,3 +7990,5 @@
 2026-12-31T16:01:56Z ok 8 evenimente, 0 alerte
 2026-12-31T16:06:53Z ok 0 evenimente, 0 alerte
 2026-12-31T16:11:52Z ok 0 evenimente, 0 alerte
+2026-12-31T16:16:53Z info: ℹ️ DEMO US500 Williams %R 4h: poziția LONG s-a închis pe Capital.com (stop/țintă atinse sau manual).
+2026-12-31T16:16:53Z ok 0 evenimente, 0 alerte
