@@ -7935,3 +7935,4 @@
 2026-12-31T11:57:47Z ok 0 evenimente, 0 alerte
 2026-12-31T12:02:47Z info: 🔴 DEMO USDJPY z-score inversat 4h (cu stop): am ÎNCHIS SHORT la ~162.533 (intrare 162.452) → -0.05% din preț.
 2026-12-31T12:02:47Z ok 1 evenimente, 0 alerte
+2026-12-31T12:07:45Z ok 0 evenimente, 0 alerte
