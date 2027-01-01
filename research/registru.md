@@ -3,7 +3,44 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) Bilanț forward repetat săptămânal (următorul ~07.01), cu aceeași metodă (rezultatul real comparat cu ce așteptam din backtest, pe grupe). **De urmărit pe demo:** US30 „golul de deschidere” (prima intrare 31.12: preț cu 0,10% mai prost decât laboratorul — de văzut la următoarele), cele 4 strategii zilnice (intrare la 22:00 UTC, spread mare), indicii MR 1h/4h (sub așteptări la 31.12). Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). **Închise:** IBS pe 1h/2h/4h (25.12); IBS zilnic pe crucile FX noi (26.12); ibsh doar UK100 (27.12); ieșiri alternative IBS zilnic (28.12); momentum intraday, golul pe DAX/UK100 (29.12); golul de weekend, sesiunea asiatică / Londra pe FX (30.12); **filtrul de context zilnic pentru 1h/4h (31.12): îmbunătățește puțin calitatea, dar taie jumătate din tranzacții — nu se folosește.**
+h) Bilanț forward repetat săptămânal (următorul ~07.01), cu aceeași metodă (rezultatul real comparat cu ce așteptam din backtest, pe grupe). **De urmărit pe demo:** US30 „golul de deschidere” (prima intrare 31.12: preț cu 0,10% mai prost decât laboratorul — de văzut la următoarele), cele 4 strategii zilnice (intrare la 22:00 UTC, spread mare), indicii MR 1h/4h (sub așteptări la 31.12). Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). **Închise:** IBS pe 1h/2h/4h (25.12); IBS zilnic pe crucile FX noi (26.12); ibsh doar UK100 (27.12); ieșiri alternative IBS zilnic (28.12); momentum intraday, golul pe DAX/UK100 (29.12); golul de weekend, sesiunea asiatică / Londra pe FX (30.12); **filtrul de context zilnic pentru 1h/4h (31.12): îmbunătățește puțin calitatea, dar taie jumătate din tranzacții — nu se folosește; Connors RSI pe 1h/4h/1d (01.01): nivel de noroc; mai multe poziții pe indici deodată nu strică rezultatul (01.01).**
+
+## 2027-01-01 · Familie nouă: Connors RSI (1h / 4h / zilnic, 23 de piețe) + „prea multe poziții pe indici deodată?”
+
+**Rezumat**
+- Cont demo: **−3,51% de la start** (~965 €; ieri −2,58%). Săptămâna asta −2,0% (limita e −6%). Închise de ieri după-amiază: **US500 Williams %R 4h −1,57% din preț (stop), US500 RSI2 4h −0,91% (stop), US30 golul de deschidere −0,51% (stop, prima lui tranzacție)** — toate trei în aceeași scădere a indicilor din 31.12; **BTC z-score inversat 1h +0,36%** (azi noapte). Deschise: GBPUSD Donchian inversat (long, din 14.12), US500 RSI2 4h și US500 Williams %R 4h (long, reintrate la 31.12 seara), EURUSD Keltner 15m seara (long), USDJPY z inversat 4h (long), GBPJPY pereche (long).
+- Cercetare: **5.520 de variante noi** (+33.120 de rulări placebo). Connors RSI **nu trece peste nivelul de noroc**. Analiza „multe poziții pe indici deodată” arată că nu e nevoie de o limită nouă.
+- Nimic pus pe demo, nimic scos, cod neschimbat. Pe demo rămân 42 de strategii.
+
+**Sănătate:** bucla rulează (stare la 5 minute, ultimul commit „stare” la 15:16 UTC), fără erori în log (ultima eroare de date: 19.12). Notificările: doar câștigurile (BTC +0,36% azi noapte).
+
+**1. Connors RSI** (idee nouă, netestată până acum): media a trei lucruri — RSI pe 3 lumânări, RSI pe 2 al „șirului” de lumânări în sus/jos la rând și locul ultimei mișcări între ultimele 100. Intrare long când e sub prag (5 / 10 / 15 / 20 / 25), short când e peste 100 − prag; ieșire când trece de 50 sau de 70; cu/fără filtru de trend (media 200), doar long sau și short, cu/fără ADX < 25; stop 5 ATR, durată max. 24 (1h) / 12 (4h) / 10 zile. Piețe: 5 indici, aur, argint, petrol, 15 perechi FX. 80 × 23 × 3 intervale = **5.520 de variante**. Placebo: 6 rulări cu indicatorul decalat la întâmplare față de preț (aceeași frecvență de semnale, fără legătură cu prețul).
+
+| | Trec pragurile (70% + 30%) | Placebo (6 rulări) |
+|---|---|---|
+| toate | 39 | 20–28 |
+| cel mai bun „careu” piață × interval | 5 (AUDUSD 4h) | 3–6 |
+| platou (≥3 praguri vecine la rând) | niciunul | – |
+
+- Puțin peste placebo pe ansamblu, dar nicio piață nu iese din zona întâmplării, iar USDJPY zilnic „trece” de 3 ori în fiecare rulare placebo (efectul trendului, nu al indicatorului). Cele mai bune (AUDUSD 4h, EURCHF 4h: 69–73% pe plus, PF 1,4–1,5) seamănă cu ce avem deja din Williams %R / z-score. **Nu se adaugă.**
+
+**2. Mai multe poziții pe indici în aceeași direcție** (pe 31.12 trei long-uri pe indici au luat stop în aceeași zi): cele 1.872 de tranzacții pe indici ale strategiilor de pe demo, în 3 ani, împărțite după câte alte poziții în aceeași direcție erau deja deschise la intrare.
+
+| Deja deschise | Tranzacții | Pe plus | Medie/tranzacție | PF |
+|---|---|---|---|---|
+| 0 | 326 | 67% | +0,13% | 1,53 |
+| 1 | 376 | 72% | +0,13% | 1,53 |
+| 2 | 342 | 72% | +0,25% | 2,10 |
+| 3 | 339 | 68% | +0,15% | 1,61 |
+| 4 sau mai multe | 489 | 74% | +0,25% | 2,41 |
+
+- Intrările făcute când alte strategii sunt deja în poziție (scăderi mai adânci) sunt **la fel de bune sau mai bune**. O limită „max. 2 poziții pe indici” ar tăia exact unele dintre cele mai bune tranzacții. Prețul: zilele proaste vin grupat (ca 31.12), dar plafonul de expunere 6x deja limitează. **Nu propun nicio schimbare.**
+
+**Adăugat în laborator:** nimic. Pe demo: nimic. Scos: nimic. Cod neschimbat (scripturile au rulat separat).
+
+**Risc de noroc:** 5.520 de variante noi azi (plus 33.120 de rulări placebo); în total ~209.500 de la 11.12.
+
+**Propun (decide Bogdan):** nimic nou. Rămân deschise propunerile din 31.12 (plafonul de expunere 6x → 8x pe demo; mărime mai mare după o zi slabă). Contul e la −3,5%, pe seama indicilor în creșterea/volatilitatea de final de an; bilanțul forward din ~07.01 spune dacă indicii MR rămân sub așteptări.
 
 ## 2026-12-31 · h) Bilanț forward pe grupe + filtru „ziua de ieri a fost slabă” pentru revenirea la medie pe 1h/4h
 
