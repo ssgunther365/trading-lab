@@ -8350,3 +8350,5 @@
 2027-01-01T21:57:24Z ok 0 evenimente, 0 alerte
 2027-01-01T22:02:21Z DEMO open BTCC_1h_X_z-10-2.5-0-1-24-5-1-4: piata inchisa, reincerc
 2027-01-01T22:02:21Z ok 0 evenimente, 0 alerte
+2027-01-01T22:07:24Z info: 🟠 DEMO BTCC z-score inversat 1h (cu stop): am DESCHIS SHORT BTCUSD, mărime 0.0038 la ~47689.7, stop 49027.0 · risc 0.5% din cont · cont -3.53% de la start.
+2027-01-01T22:07:24Z ok 0 evenimente, 0 alerte
