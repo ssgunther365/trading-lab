@@ -8509,3 +8509,6 @@
 2027-01-02T11:01:31Z info: 🔴 DEMO BTCC z-score inversat 1h (cu stop): am ÎNCHIS SHORT la ~47135.9 (intrare 47689.7) → +1.16% din preț.
 2027-01-02T11:01:31Z ok 0 evenimente, 0 alerte
 2027-01-02T11:17:05Z ok 0 evenimente, 0 alerte
+2027-01-02T11:21:52Z ok 0 evenimente, 0 alerte
+2027-01-02T11:26:53Z ok 0 evenimente, 0 alerte
+2027-01-02T11:31:53Z ok 0 evenimente, 0 alerte
