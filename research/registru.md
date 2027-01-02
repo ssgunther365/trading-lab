@@ -3,7 +3,36 @@
 Ce s-a testat, ce a ieșit și ce urmează. Cea mai nouă sesiune e sus.
 
 ## Următorul subiect
-h) Bilanț forward repetat săptămânal (următorul ~07.01), cu aceeași metodă (rezultatul real comparat cu ce așteptam din backtest, pe grupe). **De urmărit pe demo:** US30 „golul de deschidere” (prima intrare 31.12: preț cu 0,10% mai prost decât laboratorul — de văzut la următoarele), cele 4 strategii zilnice (intrare la 22:00 UTC, spread mare), indicii MR 1h/4h (sub așteptări la 31.12). Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). **Închise:** IBS pe 1h/2h/4h (25.12); IBS zilnic pe crucile FX noi (26.12); ibsh doar UK100 (27.12); ieșiri alternative IBS zilnic (28.12); momentum intraday, golul pe DAX/UK100 (29.12); golul de weekend, sesiunea asiatică / Londra pe FX (30.12); **filtrul de context zilnic pentru 1h/4h (31.12): îmbunătățește puțin calitatea, dar taie jumătate din tranzacții — nu se folosește; Connors RSI pe 1h/4h/1d (01.01): nivel de noroc; mai multe poziții pe indici deodată nu strică rezultatul (01.01).**
+h) Bilanț forward repetat săptămânal (următorul ~07.01), cu aceeași metodă (rezultatul real comparat cu ce așteptam din backtest, pe grupe). **De urmărit pe demo:** US30 „golul de deschidere” (prima intrare 31.12: preț cu 0,10% mai prost decât laboratorul — de văzut la următoarele), cele 4 strategii zilnice (intrare la 22:00 UTC, spread mare), indicii MR 1h/4h (sub așteptări la 31.12). Apoi g) sentimentul clienților (state/sentiment.csv, pe la mijlocul lui ianuarie). **Închise:** IBS pe 1h/2h/4h (25.12); IBS zilnic pe crucile FX noi (26.12); ibsh doar UK100 (27.12); ieșiri alternative IBS zilnic (28.12); momentum intraday, golul pe DAX/UK100 (29.12); golul de weekend, sesiunea asiatică / Londra pe FX (30.12); **filtrul de context zilnic pentru 1h/4h (31.12): îmbunătățește puțin calitatea, dar taie jumătate din tranzacții — nu se folosește; Connors RSI pe 1h/4h/1d (01.01): nivel de noroc; mai multe poziții pe indici deodată nu strică rezultatul (01.01); legătura între piețe „A urmează mișcarea lui B” pe 1h (02.01): nivel de noroc; sentimentul, primă privire (02.01): nimic încă, se reia pe la 16.01.**
+
+## 2027-01-02 · Legătura între piețe („piața A urmează mișcarea lui B”, 1h) + prima privire la sentimentul clienților
+
+**Rezumat**
+- Cont demo: **−3,33% de la start** (~967 €; ieri −3,51%). E sâmbătă, piețele sunt închise (doar BTC). Închisă de ieri: **BTC z-score inversat 1h +1,16% din preț** (short, azi 11:00 UTC; a venit notificarea de câștig). Deschise: GBPUSD Donchian inversat (long, din 14.12), US500 RSI2 4h și US500 Williams %R 4h (long), EURUSD Keltner 15m seara (long), USDJPY z inversat 4h (long), GBPJPY pereche (long).
+- Cercetare: **9.828 de variante noi** (+58.968 de rulări placebo) — **nimic nu trece peste nivelul de noroc**. Sentimentul clienților: încă prea puține date, fără semnal vizibil.
+- Nimic pus pe demo, nimic scos, cod neschimbat. Pe demo rămân 42 de strategii.
+
+**Sănătate:** bucla rulează (stare la 5 minute, ultimul commit „stare” la 15:16 UTC), fără erori în log (ultima eroare de date: 19.12; pe 01.01 la 22:02 un „piață închisă, reîncerc” la BTC, rezolvat singur după 5 minute).
+
+**1. „A urmează mișcarea lui B”** (idee nouă): o mișcare mare a pieței B în ultima oră / 4 ore / 24 de ore (măsurată în abateri standard, prag 1,5 / 2 / 2,5) → tranzacție pe piața A în aceeași direcție („urmează”) sau invers („întoarce”), ținută 4 / 12 / 24 de ore; long și short. Piețe: 5 indici, aur, argint, petrol, EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, BTC = 182 de perechi A–B. Total **9.828 de variante**. Placebo: aceeași grilă cu mișcarea lui B luată cu 1 săptămână – 7 luni în urmă (6 rulări; fără legătură reală cu prezentul).
+
+| | Trec pragurile (70% + 30%) |
+|---|---|
+| real | **45** |
+| placebo (6 rulări) | 46 / 62 / 71 / 72 / 99 / 192 |
+
+- Realul e **sub toate rulările placebo** → legăturile între piețe nu aduc nimic pe 1h (prețurile se ajustează între ele în mai puțin de o oră).
+- Singurul grup cu vecini care trec: „US100 long după o scădere mare a US500 pe 24 de ore” — e de fapt revenirea la medie pe indici, pe care o avem deja; doar 49–59% pe plus. **Nu se adaugă.**
+
+**2. Sentimentul clienților** (state/sentiment.csv, 07.12 – 02.01, ~26 de zile, 12 piețe, din oră în oră): am comparat procentul de clienți long (nivel, abatere față de media ultimelor 5 zile, schimbare pe 24 de ore, și schimbarea „curățată” de mișcarea prețului) cu mișcarea prețului în următoarele 4 și 24 de ore.
+- Pe medie, legăturile sunt practic zero (−0,09 … +0,01 pe o scară de la −1 la 1), iar eroarea de măsură e ±0,08 (4 ore) și ±0,21 (24 de ore). Nicio piață nu iese clar din zona întâmplării. Nivelul brut pare ușor pozitiv (+0,1), dar în 26 de zile el se schimbă foarte lent, deci e practic o singură observație pe piață.
+- **Concluzie: încă nu se poate spune nimic.** Se reia pe la 16.01 (~6 săptămâni de date), cu 24 de ore ca orizont principal.
+
+**Adăugat în laborator:** nimic. Pe demo: nimic. Scos: nimic. Cod neschimbat (scripturile au rulat separat).
+
+**Risc de noroc:** 9.828 de variante noi azi (plus 58.968 de rulări placebo și ~70 de comparații de sentiment); în total ~219.400 de la 11.12.
+
+**Propun (decide Bogdan):** nimic nou. Rămân deschise propunerile din 31.12 (plafonul de expunere 6x → 8x pe demo; mărime mai mare după o zi slabă). Următorul pas important e bilanțul forward din ~07.01.
 
 ## 2027-01-01 · Familie nouă: Connors RSI (1h / 4h / zilnic, 23 de piețe) + „prea multe poziții pe indici deodată?”
 
